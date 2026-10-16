@@ -1,7 +1,6 @@
 // This theme is inspired by Dewdrop written by https://github.com/OrangeX4
 // https://github.com/touying-typ/touying/blob/main/themes/dewdrop.typ
 
-// TODO: Better header
 // TODO: Better title slide
 // TODO: Better outline slide
 // TODO: Clean up
@@ -9,69 +8,145 @@
 
 #import "@preview/touying:0.7.4": *
 
+#let cell = block.with(
+  width: 100%,
+  height: 100%,
+  above: 0pt,
+  below: 0pt,
+  outset: 0pt,
+  breakable: false,
+)
+
+#let simple-navigation(
+  self: none,
+  short-heading: true,
+  primary: white,
+  secondary: gray,
+  background: black,
+  logo: none,
+) = (
+  context {
+    let body() = {
+      let sections = query(heading.where(level: 1, outlined: true))
+      if sections.len() == 0 {
+        return
+      }
+      let current-page = here().page()
+      set text(size: 0.8em)
+      let items = ()
+      for (section, next-section) in sections.zip(sections.slice(1) + (none,)) {
+        items.push({
+          set text(fill: if section.location().page() <= current-page
+            and (
+              next-section == none or current-page < next-section.location().page()
+            ) {
+            primary
+          } else {
+            secondary
+          })
+          box(inset: 0.0em)[#link(
+            section.location(),
+            if short-heading {
+              utils.short-heading(self: self, section)
+            } else {
+              section.body
+            },
+          )<touying-link>]
+        })
+        items.push([])
+      }
+
+      let columns = if items.len() >= 2 { (auto,) + (int(items.len() / 2) - 1) * (1fr, auto) } else { auto }
+      grid(
+        columns: columns,
+        ..items,
+      )
+    }
+    block(
+      fill: background,
+      inset: 0pt,
+      outset: 0pt,
+      grid(
+        align: center + horizon,
+        columns: (self.store.header.x, 1fr, self.store.header.x),
+        rows: 1.8em,
+        gutter: 0em,
+        none,
+        cell(
+          fill: background,
+          body(),
+        ),
+        block(fill: background, inset: 4pt, height: 100%, text(
+          fill: primary,
+          logo,
+        )),
+      ),
+    )
+  }
+)
+
+
+
 #let dewfall-header(self) = {
-  if self.store.navigation == "sidebar" {
-    place(
-      right + top,
-      {
-        v(4em)
-        show: block.with(width: self.store.sidebar.width, inset: (x: 1em))
-        set align(left)
-        set par(justify: false)
-        set text(size: .9em)
-        components.custom-progressive-outline(
-          self: self,
-          level: auto,
-          alpha: self.store.alpha,
-          text-style: (
-            (fill: self.colors.primary, size: 1em),
-            (fill: self.colors.neutral-darkest, size: .9em),
-          ),
-          vspace: (-.2em,),
-          indent: (0em, self.store.sidebar.at("indent", default: .5em)),
-          fill: (
-            self.store.sidebar.at("fill", default: std.repeat[.]),
-          ),
-          filled: (self.store.sidebar.at("filled", default: false),),
-          paged: (self.store.sidebar.at("paged", default: false),),
-          short-heading: self.store.sidebar.at("short-heading", default: true),
-        )
-      },
-    )
-  } else if self.store.navigation == "mini-slides" {
-    components.mini-slides(
+  let filled = self.store.header.style.ends-with("-filled")
+  if self.store.header.style.starts-with("dots") {
+    place(top + center, block(
+      height: self.store.header.height,
+      width: 100%,
+      inset: 0pt,
+      fill: if filled { self.colors.primary } else { none },
+      components.mini-slides(
+        self: self,
+        fill: if filled { self.colors.neutral-lightest } else { self.colors.primary },
+        alpha: self.store.alpha,
+        display-section: self.store.header.at(
+          "display-section",
+          default: false,
+        ),
+        display-subsection: self.store.header.at(
+          "display-subsection",
+          default: true,
+        ),
+        linebreaks: self.store.header.at("linebreaks", default: true),
+        short-heading: self.store.header.at("short-heading", default: true),
+        inline: self.store.header.at("inline", default: false),
+      ),
+    ))
+  } else if self.store.header.style.starts-with("list") {
+    place(top + center, simple-navigation(
       self: self,
-      fill: self.colors.primary,
-      alpha: self.store.alpha,
-      display-section: self.store.mini-slides.at(
-        "display-section",
-        default: false,
-      ),
-      display-subsection: self.store.mini-slides.at(
-        "display-subsection",
-        default: true,
-      ),
-      linebreaks: self.store.mini-slides.at("linebreaks", default: true),
-      short-heading: self.store.mini-slides.at("short-heading", default: true),
-      inline: self.store.mini-slides.at("inline", default: false),
-    )
+      background: if filled { self.colors.primary } else { none },
+      primary: if filled { self.colors.neutral-lightest } else { self.colors.primary },
+      secondary: if filled { self.colors.neutral-lightest.darken(25%) } else { self.colors.neutral-darkest },
+    ))
+  } else if self.store.header.style == "simple" {
+    place(top + left, block(
+      height: self.store.header.height,
+      width: 100%,
+      inset: (x: self.store.header.x, y: 0pt),
+      {
+        v(2fr)
+        text(
+          utils.display-current-heading(
+            setting: utils.fit-to-width.with(grow: false, 100%),
+            level: 1,
+            depth: self.slide-level,
+          ),
+          fill: self.colors.neutral-darkest,
+          weight: "bold",
+          size: 20pt,
+        )
+        v(1fr)
+      },
+    ))
+  } else {
+    utils.call-or-display(self.store.header.style)
   }
 }
 
 #let dewfall-footer(self) = {
   set text(size: 0.8em)
-
-  let container = block.with(height: 100%, width: 100%, inset: 0pt)
-  let cell(fill: none, it) = rect(
-    width: 100%,
-    height: 100%,
-    inset: (x: 1em, y: 0pt),
-    outset: 0mm,
-    fill: fill,
-    stroke: none,
-    std.align(horizon, text(fill: self.colors.neutral-darkest, it)),
-  )
-  place(bottom + center, container[
+  place(bottom + center, block(height: self.store.footer.height + 0.5em, width: 100%, inset: 0pt, [
     #if self.store.footer.show-progress {
       components.progress-bar(self.colors.primary, self.colors.primary.lighten(60%))
     }
@@ -92,7 +167,8 @@
         self.store.footer.right,
       )),
     )
-  ])
+
+  ]))
 }
 
 /// Default slide function for the presentation.
@@ -406,23 +482,20 @@
 /// - subslide-preamble (content, function): The preamble of the subslide. Default is `self => block(text(1.2em, weight: "bold", fill: self.colors.primary, utils.display-current-heading(depth: self.slide-level)))`.
 #let dewfall-theme(
   aspect-ratio: "16-9",
-  navigation: "sidebar",
-  sidebar: (
-    width: 10em,
-    filled: false,
-    numbered: false,
-    indent: .5em,
-    short-heading: true,
-  ),
-  mini-slides: (
-    height: 4em,
+  header: (
+    style: "dots",
+    height: 2em,
+    margin: 1em,
     x: 2em,
     display-section: false,
     display-subsection: true,
-    linebreaks: true,
+    linebreaks: false,
     short-heading: true,
+    inline: false,
   ),
   footer: (
+    height: 2em,
+    margin: 1em,
     left: self => self.info.title,
     mid: self => self.info.date,
     right: self => self.info.author,
@@ -441,29 +514,24 @@
   ..args,
   body,
 ) = {
-  sidebar = utils.merge-dicts(
+  header = utils.merge-dicts(
     (
-      width: 10em,
-      filled: false,
-      numbered: false,
-      indent: .5em,
-      short-heading: true,
-    ),
-    sidebar,
-  )
-  mini-slides = utils.merge-dicts(
-    (
-      height: 4em,
+      style: "dots",
+      height: 2em,
+      margin: 1em,
       x: 2em,
       display-section: false,
       display-subsection: true,
-      linebreaks: true,
+      linebreaks: false,
       short-heading: true,
+      inline: false,
     ),
-    mini-slides,
+    header,
   )
   footer = utils.merge-dicts(
     (
+      height: 2em,
+      margin: 0.5em,
       left: self => self.info.title,
       mid: self => self.info.date,
       right: self => self.info.author,
@@ -479,13 +547,7 @@
       ..utils.page-args-from-aspect-ratio(aspect-ratio),
       header-ascent: 0em,
       footer-descent: 0em,
-      margin: if navigation == "sidebar" {
-        (top: 2em, bottom: 1em, x: sidebar.width)
-      } else if navigation == "mini-slides" {
-        (top: mini-slides.height, bottom: 2em, x: mini-slides.x)
-      } else {
-        (top: 2em, bottom: 2em, x: mini-slides.x)
-      },
+      margin: (top: header.height + header.margin, bottom: footer.height + footer.margin, x: header.x),
     ),
     config-common(
       slide-fn: slide,
@@ -509,9 +571,7 @@
     ),
     // save the variables for later use
     config-store(
-      navigation: navigation,
-      sidebar: sidebar,
-      mini-slides: mini-slides,
+      header: header,
       footer: footer,
       alpha: alpha,
       subslide-preamble: subslide-preamble,
