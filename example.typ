@@ -1,7 +1,7 @@
 #import "@preview/touying:0.7.4": *
 #import "dewfall.typ": *
 #import "@preview/cetz:0.5.2"
-#import "@preview/fletcher:0.5.8" as fletcher: node, edge
+#import "@preview/fletcher:0.5.8" as fletcher: edge, node
 #import "@preview/numbly:0.1.0": numbly
 #import "@preview/theorion:0.6.0": *
 #import cosmos.clouds: *
@@ -17,29 +17,16 @@
 
 #show: dewfall-theme.with(
   aspect-ratio: "16-9",
-  navigation: "mini-slides",
-  sidebar: (
-    filled: true,
-  ),
-  mini-slides: (
-    display-section: false,
-    linebreaks: false,
-  ),
   primary: primary,
-  // footer: self => {
-  //  line(length: 100%, stroke: primary.lighten(40%) + 1pt)
-  //   grid(
-  //   columns: (1fr, 1fr, 1fr),
-  //   align: (left, center, right), 
-  //   self.info.title,
-  //   context utils.slide-counter.display() + " / " + utils.last-slide-number ,
-  //   self.info.author,
-// )
-// },
-  // footer-right: self => self.info.author,
-  // align: horizon,
-  // config-common(handout: true),
-  config-common(frozen-counters: (theorem-counter,)),  // freeze theorem counter for animation
+  header: (
+    style: "list-filled",
+    inline: false,
+  ),
+  footer: (
+    show-progress: true,
+    margin: 0.5em,
+  ),
+  config-common(frozen-counters: (theorem-counter,)), // freeze theorem counter for animation
   config-info(
     title: [My Slides Tèmpläte],
     subtitle: [Hopefully easy and beautiful slides in typst],
@@ -47,8 +34,8 @@
     date: datetime.today().display("[day].[month].[year]"),
     institution: [Your Institutiön],
     contact: [contact\@mail.com],
-    logo: emoji.fire,//emoji.school,
-    extra: (supervisor: "super duper dude")
+    logo: emoji.fire, //emoji.school,
+    extra: (supervisor: "super duper dude"),
   ),
 )
 
@@ -111,8 +98,8 @@ use #only("2-")[`#only` function] for not reserving space,
 
 #focus-slide([
   WAKE UP!!!
-  #circle("Hi", fill: red, radius:2cm, stroke:white+3pt)
-  #rect(text([Test], fill: white, weight: "extrabold"), fill: green, width: 30%, height:20%)
+  #circle("Hi", fill: red, radius: 2cm, stroke: white + 3pt)
+  #rect(text([Test], fill: white, weight: "extrabold"), fill: green, width: 30%, height: 20%)
 ])
 
 == Math Equation Animation
@@ -120,8 +107,8 @@ use #only("2-")[`#only` function] for not reserving space,
 Equation with `pause`:
 
 $
-  f(x) &= pause x^2 + 2x + 1 \
-  &= pause (x + 1)^2 \
+  f(x) & = pause x^2 + 2x + 1 \
+       & = pause (x + 1)^2 \
 $
 
 #meanwhile
@@ -212,9 +199,7 @@ Fletcher Animation in Touying:
 ]
 
 #proof[
-  For any $n > 2$, consider $
-    n! + 2, quad n! + 3, quad ..., quad n! + n
-  $
+  For any $n > 2$, consider $ n! + 2, quad n! + 3, quad ..., quad n! + n $
 ]
 
 
@@ -255,3 +240,6 @@ Fletcher Animation in Touying:
 == Appendix
 
 Please pay attention to the current slide number.
+
+== Test
+#rect(height: 100%, width: 100%, stroke: black, fill: red)
