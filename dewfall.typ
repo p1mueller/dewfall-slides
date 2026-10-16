@@ -1,7 +1,6 @@
 // This theme is inspired by Dewdrop written by https://github.com/OrangeX4
 // https://github.com/touying-typ/touying/blob/main/themes/dewdrop.typ
 
-// TODO: Better footer
 // TODO: Better header
 // TODO: Better title slide
 // TODO: Better outline slide
@@ -62,8 +61,7 @@
 #let dewfall-footer(self) = {
   set text(size: 0.8em)
 
-  components.progress-bar(self.colors.primary, self.colors.primary.lighten(60%))
-  v(-0.3em)
+  let container = block.with(height: 100%, width: 100%, inset: 0pt)
   let cell(fill: none, it) = rect(
     width: 100%,
     height: 100%,
@@ -73,23 +71,28 @@
     stroke: none,
     std.align(horizon, text(fill: self.colors.neutral-darkest, it)),
   )
-  grid(
-    columns: (1fr, 1fr, 1fr),
-    inset: (x: 1em, y: 0em),
-    align: (left, center, right),
-    text(fill: self.colors.neutral-darkest, utils.call-or-display(
-      self,
-      self.store.footer-left,
-    )),
-    text(fill: self.colors.neutral-darkest, utils.call-or-display(
-      self,
-      self.store.footer-mid,
-    )),
-    text(fill: self.colors.neutral-darkest, utils.call-or-display(
-      self,
-      self.store.footer-right,
-    )),
-  )
+  place(bottom + center, container[
+    #if self.store.footer.show-progress {
+      components.progress-bar(self.colors.primary, self.colors.primary.lighten(60%))
+    }
+    #grid(
+      columns: (1fr, 1fr, 1fr),
+      inset: (x: 1em, y: 0.8em),
+      align: (left, center, right),
+      text(fill: self.colors.neutral-darkest, utils.call-or-display(
+        self,
+        self.store.footer.left,
+      )),
+      text(fill: self.colors.neutral-darkest, utils.call-or-display(
+        self,
+        self.store.footer.mid,
+      )),
+      text(fill: self.colors.neutral-darkest, utils.call-or-display(
+        self,
+        self.store.footer.right,
+      )),
+    )
+  ])
 }
 
 /// Default slide function for the presentation.
@@ -419,9 +422,12 @@
     linebreaks: true,
     short-heading: true,
   ),
-  footer-left: self => self.info.title,
-  footer-mid: self => self.info.date,
-  footer-right: self => self.info.author,
+  footer: (
+    left: self => self.info.title,
+    mid: self => self.info.date,
+    right: self => self.info.author,
+    show-progress: true,
+  ),
   primary: rgb("#0c4842"),
   alpha: 60%,
   subslide-preamble: self => block(
@@ -455,6 +461,15 @@
       short-heading: true,
     ),
     mini-slides,
+  )
+  footer = utils.merge-dicts(
+    (
+      left: self => self.info.title,
+      mid: self => self.info.date,
+      right: self => self.info.author,
+      show-progress: true,
+    ),
+    footer,
   )
   set text(size: 20pt)
   set par(justify: true)
@@ -497,9 +512,7 @@
       navigation: navigation,
       sidebar: sidebar,
       mini-slides: mini-slides,
-      footer-left: footer-left,
-      footer-mid: footer-mid,
-      footer-right: footer-right,
+      footer: footer,
       alpha: alpha,
       subslide-preamble: subslide-preamble,
     ),
