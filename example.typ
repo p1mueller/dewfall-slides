@@ -18,6 +18,11 @@
 #show: dewfall-theme.with(
   aspect-ratio: "16-9",
   primary: primary,
+  title-page: (
+    style: "ruled",
+    radius: 1em,
+    width: 80%,
+  ),
   header: (
     style: "list-filled",
     inline: false,
@@ -26,12 +31,12 @@
     show-progress: true,
     margin: 0.5em,
   ),
-  config-common(frozen-counters: (theorem-counter,)), // freeze theorem counter for animation
+  config-common(frozen-counters: (theorem-counter,), datetime-format: "[day].[month].[year]"), // freeze theorem counter for animation
   config-info(
     title: [My Slides Tèmpläte],
     subtitle: [Hopefully easy and beautiful slides in typst],
     author: [Patrik Müller, Johne Doe & Du],
-    date: datetime.today().display("[day].[month].[year]"),
+    date: datetime.today(),
     institution: [Your Institutiön],
     contact: [contact\@mail.com],
     logo: emoji.fire, //emoji.school,
@@ -43,6 +48,8 @@
 #set heading(numbering: none)
 
 #title-slide()
+
+// #show: touying-set-config.with(config-common(datetime-format: "[day].[month].[year]"))
 
 == Outline <touying:hidden>
 

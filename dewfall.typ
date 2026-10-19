@@ -253,23 +253,34 @@
   let body = {
     set text(fill: self.colors.neutral-darkest)
     set align(center + horizon)
+    let (bg_color, fg_color) = if self.store.title.style == "filled" {
+      (self.colors.primary, self.colors.neutral-lightest)
+    } else {
+      (self.colors.neutral-lightest, self.colors.primary)
+    }
     block(
-      width: 100%,
+      width: self.store.title.width,
       inset: 3em,
       {
+        // Title & subtitle
         block(
-          fill: self.colors.neutral-light,
+          fill: bg_color,
           inset: 1em,
           width: 100%,
-          radius: 0.2em,
-          text(size: 1.3em, fill: self.colors.primary, text(
-            weight: "medium",
+          radius: self.store.title.radius,
+          text(size: 1.3em, fill: fg_color, text(
+            weight: "bold",
             info.title,
           ))
             + (
               if info.subtitle != none {
-                linebreak()
-                text(size: 0.9em, fill: self.colors.primary, info.subtitle)
+                parbreak()
+                text(size: 0.9em, fill: fg_color, info.subtitle)
+              }
+            )
+            + (
+              if self.store.title.style == "ruled" {
+                align(center, line(length: 100%, stroke: self.colors.primary))
               }
             ),
         )
@@ -277,17 +288,28 @@
         if info.author != none {
           block(spacing: 1em, info.author)
         }
+        // Institution & contact
+        v(1em)
+        {
+          set text(size: .8em)
+          if info.institution != none {
+            block(spacing: 1em, info.institution)
+          }
+          if info.contact != none {
+            block(spacing: 1em, info.contact)
+          }
+        }
+        // Date
         v(1em)
         if info.date != none {
-          block(spacing: 1em, utils.display-info-date(self))
+          block(spacing: 1em, if self.store.title.datetime-format != none {
+            info.date.display(self.store.title.datetime-format)
+          } else {
+            utils.display-info-date(self)
+          })
         }
+        // extras
         set text(size: .8em)
-        if info.institution != none {
-          block(spacing: 1em, info.institution)
-        }
-        if info.contact != none {
-          block(spacing: 1em, info.contact)
-        }
         if extra != none {
           block(spacing: 1em, extra)
         }
@@ -482,6 +504,12 @@
 /// - subslide-preamble (content, function): The preamble of the subslide. Default is `self => block(text(1.2em, weight: "bold", fill: self.colors.primary, utils.display-current-heading(depth: self.slide-level)))`.
 #let dewfall-theme(
   aspect-ratio: "16-9",
+  title-page: (
+    datetime-format: "[weekday], [day]. [month repr:long] [year]",
+    style: "filled",
+    radius: 1em,
+    width: 80%,
+  ),
   header: (
     style: "dots",
     height: 2em,
@@ -497,7 +525,7 @@
     height: 2em,
     margin: 1em,
     left: self => self.info.title,
-    mid: self => self.info.date,
+    mid: self => utils.display-info-date(self),
     right: self => self.info.author,
     show-progress: true,
   ),
@@ -514,6 +542,15 @@
   ..args,
   body,
 ) = {
+  title-page = utils.merge-dicts(
+    (
+      datetime-format: "[weekday], [day]. [month repr:long] [year]",
+      style: "filled",
+      radius: 1em,
+      width: 80%,
+    ),
+    title-page,
+  )
   header = utils.merge-dicts(
     (
       style: "dots",
@@ -533,12 +570,16 @@
       height: 2em,
       margin: 0.5em,
       left: self => self.info.title,
-      mid: self => self.info.date,
+      mid: self => utils.display-info-date(self),
       right: self => self.info.author,
       show-progress: true,
     ),
     footer,
   )
+
+  if not ("simple", "ruled", "filled").contains(title-page.style) {
+    panic([Title page style must be either "simple", "ruled" or "filled"])
+  }
   set text(size: 20pt)
   set par(justify: true)
 
@@ -571,6 +612,7 @@
     ),
     // save the variables for later use
     config-store(
+      title: title-page,
       header: header,
       footer: footer,
       alpha: alpha,
