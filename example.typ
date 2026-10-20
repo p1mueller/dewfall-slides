@@ -21,6 +21,7 @@
   title-page: (
     style: "ruled",
     radius: 1em,
+    inset: 1em,
     width: 80%,
   ),
   header: (
@@ -30,6 +31,15 @@
   footer: (
     show-progress: true,
     margin: 0.5em,
+  ),
+  new-section: (
+    style: "ruled",
+    height: 4pt,
+    width: 60%,
+    inset: 2em,
+    radius: 1em,
+    header: false,
+    footer: false,
   ),
   config-common(frozen-counters: (theorem-counter,), datetime-format: "[day].[month].[year]"), // freeze theorem counter for animation
   config-info(
@@ -246,6 +256,3 @@ Fletcher Animation in Touying:
 == Appendix
 
 Please pay attention to the current slide number.
-
-== Test
-#rect(height: 100%, width: 100%, stroke: black, fill: red)

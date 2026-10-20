@@ -1,8 +1,6 @@
 // This theme is inspired by Dewdrop written by https://github.com/OrangeX4
 // https://github.com/touying-typ/touying/blob/main/themes/dewdrop.typ
 
-// TODO: Better title slide
-// TODO: Better outline slide
 // TODO: Clean up
 
 
@@ -16,6 +14,30 @@
   outset: 0pt,
   breakable: false,
 )
+
+#let framed-text(width: auto, radius: 1em, inset: 1em, style: "filled", self, body) = {
+  let (bg_color, fg_color) = if style == "filled" {
+    (self.colors.primary, self.colors.neutral-lightest)
+  } else {
+    (self.colors.neutral-lightest, self.colors.primary)
+  }
+  // Title & subtitle
+  block(
+    fill: bg_color,
+    width: width,
+    radius: radius,
+    block(
+      inset: inset,
+      text(fill: fg_color, body)
+        + (
+          if style == "ruled" {
+            align(center, line(length: 100%, stroke: fg_color))
+          }
+        ),
+    ),
+  )
+}
+
 
 #let simple-navigation(
   self: none,
@@ -219,7 +241,6 @@
   )
 })
 
-
 /// Title slide for the presentation. You should update the information in the `config-info` function. You can also pass the information directly to the `title-slide` function.
 ///
 /// Example:
@@ -253,34 +274,21 @@
   let body = {
     set text(fill: self.colors.neutral-darkest)
     set align(center + horizon)
-    let (bg_color, fg_color) = if self.store.title.style == "filled" {
-      (self.colors.primary, self.colors.neutral-lightest)
-    } else {
-      (self.colors.neutral-lightest, self.colors.primary)
-    }
     block(
       width: self.store.title.width,
       inset: 3em,
       {
         // Title & subtitle
-        block(
-          fill: bg_color,
-          inset: 1em,
-          width: 100%,
+        framed-text(
+          style: self.store.title.style,
           radius: self.store.title.radius,
-          text(size: 1.3em, fill: fg_color, text(
-            weight: "bold",
-            info.title,
-          ))
+          inset: self.store.title.inset,
+          self,
+          text(size: 1.3em, weight: "bold", info.title)
             + (
               if info.subtitle != none {
                 parbreak()
-                text(size: 0.9em, fill: fg_color, info.subtitle)
-              }
-            )
-            + (
-              if self.store.title.style == "ruled" {
-                align(center, line(length: 100%, stroke: self.colors.primary))
+                text(size: 0.9em, info.subtitle)
               }
             ),
         )
@@ -378,39 +386,72 @@
   ..args,
   body,
 ) = touying-slide-wrapper(self => {
+  let outlined = self.store.new-section.style == "outline"
+  let ruled = self.store.new-section.style == "ruled"
   self = utils.merge-dicts(
     self,
     config-page(
-      footer: dewfall-footer,
+      header: if self.store.new-section.header { dewfall-header } else { none },
+      footer: if self.store.new-section.footer { dewfall-footer } else { none },
     ),
   )
-  let setting(title, args, body) = {
-    components.adaptive-columns(
-      start: text(
-        1.2em,
-        fill: self.colors.primary,
-        weight: "bold",
-        utils.call-or-display(self, title),
-      ),
-      text(
-        fill: self.colors.neutral-darkest,
-        components.progressive-outline(
-          alpha: self.store.alpha,
-          title: none,
-          indent: 1em,
-          depth: self.slide-level,
-          ..args,
+  let setting(title, args, outline, body) = {
+    if outline {
+      components.adaptive-columns(
+        start: text(
+          1.2em,
+          fill: self.colors.primary,
+          weight: "bold",
+          utils.call-or-display(self, title),
         ),
-      ),
-    )
+        text(
+          fill: self.colors.neutral-darkest,
+          components.progressive-outline(
+            alpha: self.store.alpha,
+            title: none,
+            indent: 1em,
+            depth: self.slide-level,
+            ..args,
+          ),
+        ),
+      )
+    }
     body
   }
 
   touying-slide(
     self: self,
     config: config,
-    setting: setting.with(title, args),
-    body,
+    setting: setting.with(title, args, outlined),
+    (
+      if not outlined {
+        let style = if ruled { "simple" } else { self.store.new-section.style }
+        align(
+          horizon + center,
+          framed-text(
+            style: style,
+            width: self.store.new-section.width,
+            inset: self.store.new-section.inset,
+            radius: self.store.new-section.radius,
+            self,
+            text(size: 1.3em, text(
+              weight: "bold",
+              utils.display-current-heading(level: 1, numbered: false),
+            ))
+              + (
+                if ruled {
+                  components.progress-bar(
+                    height: self.store.new-section.height,
+                    self.colors.primary,
+                    self.colors.primary.lighten(60%),
+                  )
+                }
+              ),
+          ),
+        )
+      }
+    )
+      + body,
   )
 })
 
@@ -509,6 +550,7 @@
     style: "filled",
     radius: 1em,
     width: 80%,
+    inset: 1em,
   ),
   header: (
     style: "dots",
@@ -529,6 +571,15 @@
     right: self => self.info.author,
     show-progress: true,
   ),
+  new-section: (
+    style: auto,
+    width: auto,
+    height: 4pt,
+    inset: 2em,
+    radius: 1em,
+    header: false,
+    footer: false,
+  ),
   primary: rgb("#0c4842"),
   alpha: 60%,
   subslide-preamble: self => block(
@@ -548,6 +599,7 @@
       style: "filled",
       radius: 1em,
       width: 80%,
+      inset: 1em,
     ),
     title-page,
   )
@@ -576,10 +628,28 @@
     ),
     footer,
   )
+  new-section = utils.merge-dicts(
+    (
+      style: auto,
+      width: auto,
+      height: 4pt,
+      inset: 2em,
+      radius: 1em,
+      header: false,
+      footer: false,
+    ),
+    new-section,
+  )
 
   if not ("simple", "ruled", "filled").contains(title-page.style) {
     panic([Title page style must be either "simple", "ruled" or "filled"])
   }
+  if new-section.style == auto {
+    new-section.style = title-page.style
+  } else if not ("simple", "ruled", "filled", "outline").contains(new-section.style) {
+    panic("Outline style must be either 'simple', 'ruled', 'filled', 'outline'")
+  }
+
   set text(size: 20pt)
   set par(justify: true)
 
@@ -615,6 +685,7 @@
       title: title-page,
       header: header,
       footer: footer,
+      new-section: new-section,
       alpha: alpha,
       subslide-preamble: subslide-preamble,
     ),
