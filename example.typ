@@ -49,11 +49,10 @@
 
 #title-slide()
 
-// #show: touying-set-config.with(config-common(datetime-format: "[day].[month].[year]"))
+#outline-slide()
+// == Outline <touying:hidden>
 
-== Outline <touying:hidden>
-
-#components.adaptive-columns(outline(title: none, indent: 1em))
+// #components.adaptive-columns(outline(title: none, indent: 1em))
 
 = Animation
 
