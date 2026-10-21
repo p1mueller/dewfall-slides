@@ -364,7 +364,7 @@
         ),
         text(
           fill: self.colors.neutral-darkest,
-          outline(title: none, indent: 1em, depth: self.slide-level, ..args),
+          outline(title: none, indent: 1em, depth: self.store.outline-depth, ..args),
         ),
       ),
   )
@@ -581,6 +581,7 @@
     footer: false,
   ),
   primary: rgb("#0c4842"),
+  outline-depth: auto,
   alpha: 60%,
   subslide-preamble: self => block(
     text(
@@ -648,6 +649,9 @@
     new-section.style = title-page.style
   } else if not ("simple", "ruled", "filled", "outline").contains(new-section.style) {
     panic("Outline style must be either 'simple', 'ruled', 'filled', 'outline'")
+
+  if outline-depth == auto {
+    outline-depth = self.slide-level
   }
 
   set text(size: 20pt)
@@ -686,6 +690,7 @@
       header: header,
       footer: footer,
       new-section: new-section,
+      outline-depth: outline-depth,
       alpha: alpha,
       subslide-preamble: subslide-preamble,
     ),
