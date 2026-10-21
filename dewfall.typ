@@ -15,7 +15,7 @@
   breakable: false,
 )
 
-#let framed-text(width: auto, radius: 1em, inset: 1em, style: "filled", self, body) = {
+#let framed-text(self, body, width: auto, radius: 1em, inset: 1em, style: "filled") = {
   let (bg_color, fg_color) = if style == "filled" {
     (self.colors.primary, self.colors.neutral-lightest)
   } else {
@@ -545,42 +545,10 @@
 /// - subslide-preamble (content, function): The preamble of the subslide. Default is `self => block(text(1.2em, weight: "bold", fill: self.colors.primary, utils.display-current-heading(depth: self.slide-level)))`.
 #let dewfall-theme(
   aspect-ratio: "16-9",
-  title-page: (
-    datetime-format: "[weekday], [day]. [month repr:long] [year]",
-    style: "filled",
-    radius: 1em,
-    width: 80%,
-    inset: 1em,
-  ),
-  header: (
-    style: "dots",
-    height: 2em,
-    margin: 1em,
-    x: 2em,
-    display-section: false,
-    display-subsection: true,
-    linebreaks: false,
-    short-heading: true,
-    inline: false,
-  ),
-  footer: (
-    height: 2em,
-    margin: 1em,
-    left: self => self.info.title,
-    mid: self => utils.display-info-date(self),
-    right: self => self.info.author,
-    show-progress: true,
-  ),
-  new-section: (
-    style: auto,
-    width: auto,
-    height: 4pt,
-    inset: 2em,
-    radius: 1em,
-    header: false,
-    footer: false,
-  ),
-  primary: rgb("#0c4842"),
+  title-page: (),
+  header: (),
+  footer: (),
+  new-section: (),
   outline-depth: auto,
   alpha: 60%,
   subslide-preamble: self => block(
