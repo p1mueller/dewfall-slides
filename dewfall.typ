@@ -231,6 +231,7 @@
     ),
     config-common(subslide-preamble: self.store.subslide-preamble),
   )
+  set text(fill: self.colors.neutral-darkest)
   touying-slide(
     self: self,
     config: config,
@@ -559,6 +560,7 @@
       utils.display-current-heading(depth: self.slide-level, style: auto),
     ),
   ),
+  colors: (),
   ..args,
   body,
 ) = {
@@ -609,6 +611,16 @@
     ),
     new-section,
   )
+  colors = utils.merge-dicts(
+    (
+      primary: rgb("#3558AA"),
+      neutral-darkest: rgb("#000000"),
+      neutral-dark: rgb("#202020"),
+      neutral-light: rgb("#03f3f3"),
+      neutral-lightest: rgb("#ffffff"),
+    ),
+    colors,
+  )
 
   if not ("simple", "ruled", "filled").contains(title-page.style) {
     panic([Title page style must be either "simple", "ruled" or "filled"])
@@ -645,13 +657,6 @@
       },
       alert: utils.alert-with-primary-color,
     ),
-    config-colors(
-      neutral-darkest: rgb("#000000"),
-      neutral-dark: rgb("#202020"),
-      neutral-light: rgb("#f3f3f3"),
-      neutral-lightest: rgb("#ffffff"),
-      primary: primary,
-    ),
     // save the variables for later use
     config-store(
       title: title-page,
@@ -662,8 +667,11 @@
       alpha: alpha,
       subslide-preamble: subslide-preamble,
     ),
+    config-colors(..colors),
     ..args,
   )
+
+  set page(fill: colors.neutral-lightest)
 
   body
 }
