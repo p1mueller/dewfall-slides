@@ -7,17 +7,37 @@
 #import cosmos.clouds: *
 #show: show-theorion
 
+#let dark-theme = true
+
 // fletcher bindings for touying
 #let fletcher-diagram = touying-reduce.with(fletcher)
 
 // explicit bindings no longer needed we can just write `touying-(diagram|reduce)(cetz, {...})`
 //#let cetz-canvas = touying-reducer.with(reduce: cetz.canvas, cover: cetz.draw.hide.with(bounds: true))
 #let cetz-canvas = touying-reduce.with(cetz)
-#let primary = rgb("#3558AA")
+
+#let theme = if dark-theme {
+  (
+    primary: rgb("#00B1E3"),
+    // primary: rgb("#00aa58"),
+    neutral-lightest: rgb("#202020"),
+    neutral-light: rgb("#404040"),
+    neutral-dark: rgb("#f3f3f3"),
+    neutral-darkest: rgb("#ffffff"),
+  )
+} else {
+  (
+    primary: rgb("#3558AA"),
+    // primary: rgb("#0c4842"),
+    neutral-darkest: rgb("#000000"),
+    neutral-dark: rgb("#202020"),
+    neutral-light: rgb("#f3f3f3"),
+    neutral-lightest: rgb("#ffffff"),
+  )
+}
 
 #show: dewfall-theme.with(
   aspect-ratio: "16-9",
-  primary: primary,
   title-page: (
     style: "ruled",
     radius: 1em,
@@ -25,7 +45,7 @@
     width: 80%,
   ),
   header: (
-    style: "list-filled",
+    style: "dots-filled",
     inline: false,
   ),
   footer: (
@@ -33,18 +53,21 @@
     margin: 0.5em,
   ),
   new-section: (
-    style: "ruled",
+    // style: "ruled",
+    style: self => [Test, WTF?],
     height: 4pt,
     width: 60%,
     inset: 2em,
     radius: 1em,
     header: false,
     footer: false,
+    numbered: true,
   ),
+  outline-depth: 2,
   config-common(frozen-counters: (theorem-counter,), datetime-format: "[day].[month].[year]"), // freeze theorem counter for animation
   config-info(
     title: [My Slides Tèmpläte],
-    subtitle: [Hopefully easy and beautiful slides in typst],
+    subtitle: [Hopefully easy and beautiful slides in typst \ ] + $integral_0^infinity e^(1/2 ((x-mu)/sigma)^2)$,
     author: [Patrik Müller, Johne Doe & Du],
     date: datetime.today(),
     institution: [Your Institutiön],
@@ -52,10 +75,22 @@
     logo: emoji.fire, //emoji.school,
     extra: (supervisor: "super duper dude"),
   ),
+  colors: theme,
 )
 
 // #set heading(numbering: numbly("{1}.", default: "1.1"))
 #set heading(numbering: none)
+#let theorem = theorem.with(fill: theme.neutral-light)
+#let theorem-box = theorem-box.with(fill: theme.neutral-light)
+#let definition = definition.with(fill: theme.neutral-light)
+#let definition-box = definition-box.with(fill: theme.neutral-light)
+#let example = example.with(fill: theme.neutral-light)
+#let example-box = example-box.with(fill: theme.neutral-light)
+#let corollary = corollary.with(fill: theme.neutral-light)
+#let corollary-box = corollary-box.with(fill: theme.neutral-light)
+
+
+// #set heading(numbering: none)
 
 #title-slide()
 
@@ -82,6 +117,8 @@ Meanwhile, #pause we can also use `#meanwhile` to #pause display other content s
   + This is a speaker note.
   + You won't see it unless you use `config-common(show-notes-on-second-screen: right)`
 ]
+
+#slide()[What does this do?]
 
 
 == Complex Animation
@@ -114,8 +151,8 @@ use #only("2-")[`#only` function] for not reserving space,
 
 #focus-slide([
   WAKE UP!!!
-  #circle("Hi", fill: red, radius: 2cm, stroke: white + 3pt)
-  #rect(text([Test], fill: white, weight: "extrabold"), fill: green, width: 30%, height: 20%)
+  #circle("Hi", fill: red, radius: 2cm, stroke: theme.neutral-lightest + 3pt)
+  #rect(text([Test], fill: theme.neutral-lightest, weight: "extrabold"), fill: green, width: 30%, height: 20%)
 ])
 
 == Math Equation Animation
@@ -143,6 +180,9 @@ CeTZ Animation in Touying:
 #cetz-canvas({
   import cetz.draw: *
 
+  set-style(
+    stroke: theme.neutral-darkest,
+  )
   rect((0, 0), (5, 5))
 
   (pause,)
@@ -161,11 +201,26 @@ CeTZ Animation in Touying:
 
 Fletcher Animation in Touying:
 
+#let (start_color, stop_color) = if dark-theme {
+  (theme.primary, theme.primary.darken(60%))
+} else {
+  (theme.primary.lighten(80%), theme.primary)
+}
 #fletcher-diagram(
-  node-stroke: .1em,
-  node-fill: gradient.radial(blue.lighten(80%), blue, center: (30%, 20%), radius: 80%),
+  node-stroke: .1em + theme.neutral-darkest,
+  node-fill: gradient.radial(start_color, stop_color, center: (30%, 20%), radius: 80%),
+  edge-stroke: theme.neutral-darkest,
   spacing: 4em,
-  edge((-1, 0), "r", "-|>", `open(path)`, label-pos: 0, label-side: center),
+  edge(
+    (-1, 0),
+    "r",
+    "-|>",
+    `open(path)`,
+    label-pos: 0,
+    label-side: center,
+    label-fill: theme.neutral-lightest,
+    stroke: theme.neutral-darkest,
+  ),
   node((0, 0), `reading`, radius: 2em),
   edge((0, 0), (0, 0), `read()`, "--|>", bend: 130deg),
   pause,
@@ -231,13 +286,18 @@ Fletcher Animation in Touying:
 
 == Multiple columns with equal height blocks
 
+#let fancy-block = block.with(fill: theme.neutral-light, inset: 1em, radius: 1em, stroke: (
+  dash: "dashed",
+  thickness: 2pt,
+  paint: theme.primary,
+))
 #cols(columns: (1fr, 1fr), gutter: 1em, lazy-layout: true)[
-  #emph-block[
+  #fancy-block[
     First column with equal height: #lorem(10)
     #lazy-v(1fr)
   ]
 ][
-  #emph-block[
+  #fancy-block[
     Second column with equal height: : #lorem(15)
     #lazy-v(1fr)
   ]
@@ -256,3 +316,12 @@ Fletcher Animation in Touying:
 == Appendix
 
 Please pay attention to the current slide number.
+
+=== Colors
+#config-colors(
+  primary: rgb("#00B1E3"),
+  neutral-lightest: rgb("#000000"),
+  neutral-light: rgb("#202020"),
+  neutral-dark: rgb("#f3f3f3"),
+  neutral-darkest: rgb("#ffffff"),
+)

@@ -437,7 +437,7 @@
             self,
             text(size: 1.3em, text(
               weight: "bold",
-              utils.display-current-heading(level: 1, numbered: false),
+              utils.display-current-heading(level: 1, numbered: self.store.new-section.numbered),
             ))
               + (
                 if ruled {
@@ -606,6 +606,7 @@
       height: 4pt,
       inset: 2em,
       radius: 1em,
+      numbered: true,
       header: false,
       footer: false,
     ),
