@@ -162,7 +162,7 @@
       },
     ))
   } else {
-    utils.call-or-display(self.store.header.style)
+    utils.call-or-display(self, self.store.header.style)
   }
 }
 
@@ -387,8 +387,15 @@
   ..args,
   body,
 ) = touying-slide-wrapper(self => {
-  let outlined = self.store.new-section.style == "outline"
-  let ruled = self.store.new-section.style == "ruled"
+  let style = self.store.new-section.style
+  let custom = not ("simple", "ruled", "filled", "outline").contains(style)
+
+  if custom and type(style) != function {
+    panic("New section style must be either 'simple', 'ruled', 'filled', 'outline' or a function")
+  }
+  let outlined = style == "outline"
+  let ruled = style == "ruled"
+
   self = utils.merge-dicts(
     self,
     config-page(
@@ -425,8 +432,10 @@
     config: config,
     setting: setting.with(title, args, outlined),
     (
-      if not outlined {
-        let style = if ruled { "simple" } else { self.store.new-section.style }
+      if custom {
+        utils.call-or-display(self, style)
+      } else if not outlined {
+        let style = if ruled { "simple" } else { style }
         align(
           horizon + center,
           framed-text(
@@ -624,12 +633,11 @@
   )
 
   if not ("simple", "ruled", "filled").contains(title-page.style) {
-    panic([Title page style must be either "simple", "ruled" or "filled"])
+    panic("Title page style must be either 'simple', 'ruled' or 'filled'")
   }
   if new-section.style == auto {
     new-section.style = title-page.style
-  } else if not ("simple", "ruled", "filled", "outline").contains(new-section.style) {
-    panic("Outline style must be either 'simple', 'ruled', 'filled', 'outline'")
+  }
 
   if outline-depth == auto {
     outline-depth = self.slide-level
@@ -648,7 +656,7 @@
     config-common(
       slide-fn: slide,
       notes-fn: notes,
-      new-section-slide-fn: new-section-slide,
+      new-section-slide-fn: if new-section.style != none { new-section-slide } else { none },
     ),
     config-methods(
       init: (self: none, body) => {

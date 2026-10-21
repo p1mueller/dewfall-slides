@@ -53,8 +53,11 @@
     margin: 0.5em,
   ),
   new-section: (
-    // style: "ruled",
-    style: self => [Test, WTF?],
+    style: "ruled",
+    // style: self => align(center + horizon, text(
+    //   fill: green,
+    //   components.progressive-outline(depth: 1, title: ""),
+    // )),
     height: 4pt,
     width: 60%,
     inset: 2em,
@@ -316,12 +319,3 @@ Fletcher Animation in Touying:
 == Appendix
 
 Please pay attention to the current slide number.
-
-=== Colors
-#config-colors(
-  primary: rgb("#00B1E3"),
-  neutral-lightest: rgb("#000000"),
-  neutral-light: rgb("#202020"),
-  neutral-dark: rgb("#f3f3f3"),
-  neutral-darkest: rgb("#ffffff"),
-)
