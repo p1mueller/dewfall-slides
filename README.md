@@ -105,7 +105,8 @@ Content building blocks for slide bodies, which follow the theme (and dark)
 palette automatically and also work outside the theme:
 
 - `dew-callout` / `dew-badge` — kinds `note`, `tip`, `secondary`, `info`,
-  `success`, `warning`, `danger`
+  `success`, `warning`, `danger`; `dew-badge` also takes an explicit
+  `color:` that overrides the kind
 - `dew-card`, `dew-keypoint`, `dew-quote`, `dew-divider`, `dew-columns`
 
 ## Theme options

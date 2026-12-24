@@ -26,7 +26,8 @@ neutrals).
 Body-level blocks; they follow the theme palette automatically:
 
 - `dew-callout(kind: "note"|"tip"|"secondary"|"info"|"success"|"warning"|"danger", title: none)[…]`
-- `dew-badge(kind: …)[label]` — inline pill
+- `dew-badge(kind: …, color: none)[label]` — inline pill; `color` overrides
+  `kind`
 - `dew-card(title: none)[…]`, `dew-keypoint(title: none)[…]`
 - `dew-quote(author: none)[…]`, `dew-divider()`
 - `dew-columns(count: 2)[a][b]`
