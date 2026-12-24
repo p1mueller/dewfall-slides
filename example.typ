@@ -2,8 +2,12 @@
 #import "dewfall.typ": *
 #import "@preview/cetz:0.5.3"
 #import "@preview/fletcher:0.6.0" as fletcher: edge, node
-#import "@preview/numbly:0.1.0": numbly
+// Only used by the commented-out `numbly` heading numbering further down.
+//#import "@preview/numbly:0.1.0": numbly
 #import "@preview/theorion:0.6.0": *
+// `cosmos` is not imported from the registry: theorion re-exports its
+// internal `cosmos` module through `: *`, and `clouds` is theorion's badge
+// theme. Hence the bare module path below.
 #import cosmos.clouds: *
 #show: show-theorion
 
@@ -52,6 +56,8 @@
   ),
   new-section: (
     style: section-style,
+    // Reference for a fully custom section slide: `style` also accepts a
+    // function. Kept commented out as a starting point.
     // style: self => align(center + horizon, text(
     //   fill: green,
     //   heading(
@@ -64,13 +70,12 @@
     //   )
     //     + components.progressive-outline(depth: 1, title: none),
     // )),
-    height: 4pt,
     width: 60%,
     inset: 2em,
     radius: 1em,
     header: false,
     footer: false,
-    numbered: true,
+    numbered: false,
   ),
   outline-depth: 2,
   config-common(frozen-counters: (theorem-counter,), datetime-format: "[day].[month].[year]"), // freeze theorem counter for animation

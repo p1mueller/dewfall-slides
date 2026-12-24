@@ -344,6 +344,9 @@
           link(
             section.location(),
             if short-heading {
+              // touying 0.8 removed the public `utils.short-heading`; this
+              // private helper is the only way to get the short form, so the
+              // `list` header styles accept the private-API risk.
               utils._short-heading(self: self, section)
             } else {
               section.body
@@ -575,13 +578,7 @@
             }
             if style == "ruled" {
               v(0.5em)
-              dew-rule(
-                self,
-                width: 35%,
-                color: if style == "filled" {
-                  soft(self.colors.neutral-lightest, 70%)
-                },
-              )
+              dew-rule(self, width: 35%)
             }
           },
         )
@@ -735,13 +732,7 @@
               )
               if style == "ruled" {
                 v(-1em)
-                dew-rule(
-                  self,
-                  width: 40%,
-                  color: if filled {
-                    soft(self.colors.neutral-lightest, 70%)
-                  },
-                )
+                dew-rule(self, width: 40%)
               }
             },
           ),
@@ -947,7 +938,13 @@
   let base = if color != none {
     color
   } else {
-    _callout-colors(c).at(kind, default: c.primary)
+    let base = _callout-colors(c).at(kind, default: none)
+    if base == none {
+      panic(
+        "Unknown badge kind \"" + kind + "\", expected one of note, tip, secondary, info, success, warning, danger",
+      )
+    }
+    base
   }
   box(
     radius: 999pt,
@@ -1059,10 +1056,12 @@
 ///   - left/mid/right (content, function): The three cells of the footer.
 ///   - show-progress (boolean): Whether the progress bar is shown.
 ///
-/// - new-section (dictionary): The configuration of the new-section slides. Default is `(style: auto, width: auto, height: 4pt, inset: 2em, radius: 1em, numbered: true, header: false, footer: false)`.
+/// - new-section (dictionary): The configuration of the new-section slides. Default is `(style: auto, width: auto, inset: 2em, radius: 1em, numbered: true, header: false, footer: false)`.
 ///   - style (string): One of `"simple"` (plain), `"ruled"` (with an accent
 ///     rule), `"filled"` (solid box), `"outline"` (progressive outline), `none` or a function. Defaults to the title-page style.
-///   - numbered (boolean): Whether the section heading is numbered.
+///   - numbered (boolean): Whether section slides show the section number.
+///     The number itself comes from the deck's `heading` numbering; decks
+///     with `numbering: none` never show one.
 ///   - header/footer (boolean): Whether header and footer are shown.
 ///
 /// - outline-depth (int): The depth of the outline slide. Default is `self.slide-level`.
@@ -1136,7 +1135,6 @@
     (
       style: auto,
       width: auto,
-      height: 4pt,
       inset: 2em,
       radius: 1em,
       numbered: true,
