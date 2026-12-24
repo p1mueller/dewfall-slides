@@ -37,9 +37,13 @@ artifact.
 - The changelog is `CHANGELOG.md` (Keep a Changelog style, newest first).
   Write entries from the consumer's point of view — what the version can do
   or what changed for someone vendoring `dewfall.typ` — distilled from the
-  merged PRs, never copied verbatim from them.
+  merged PRs, never copied verbatim from them. In-flight changes collect
+  under `## [Unreleased]` as PRs merge to master (Added / Changed / Fixed /
+  Removed).
 - Release ritual, on master after merging the PR:
-  1. Add the `## [x.y.z] - YYYY-MM-DD` section to `CHANGELOG.md`.
+  1. Rename `## [Unreleased]` to `## [x.y.z] - YYYY-MM-DD` in
+     `CHANGELOG.md` (the entries it collected become the release notes);
+     add a fresh empty `## [Unreleased]` above it.
   2. Bump `version` in `typst.toml` to match.
   3. Commit ("Release x.y.z"), push, then tag.
 - Tags: annotated, on the master merge commit, bare semver **without** a

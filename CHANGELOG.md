@@ -5,6 +5,12 @@ Notable changes to dewfall, newest first. Entries follow
 (Added / Changed / Fixed / Removed); the project follows semantic
 versioning. The first release is written as a feature catalog instead.
 
+## [Unreleased]
+
+<!-- In-flight changes collect here as PRs merge to master, under
+     Added / Changed / Fixed / Removed. At release time this heading
+     becomes the new version (see "Releasing" in AGENTS.md). -->
+
 ## [0.1.0] - 2026-12-24
 
 First release: a single-file presentation theme (`dewfall.typ`) built on
