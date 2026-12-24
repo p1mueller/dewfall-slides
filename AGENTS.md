@@ -32,6 +32,24 @@ artifact.
   fewer fonts than the local CLI (`Adwaita Sans`/`Noto Sans` are missing
   there), so font warnings in tool output are not real.
 
+## Releasing
+
+- The changelog is `CHANGELOG.md` (Keep a Changelog style, newest first).
+  Write entries from the consumer's point of view — what the version can do
+  or what changed for someone vendoring `dewfall.typ` — distilled from the
+  merged PRs, never copied verbatim from them.
+- Release ritual, on master after merging the PR:
+  1. Add the `## [x.y.z] - YYYY-MM-DD` section to `CHANGELOG.md`.
+  2. Bump `version` in `typst.toml` to match.
+  3. Commit ("Release x.y.z"), push, then tag.
+- Tags: annotated, on the master merge commit, bare semver **without** a
+  `v` prefix (`0.1.0`) — switch to `v`-prefixed tags only if the package is
+  ever published to Typst Universe.
+- Semver: new components, palettes or options → minor; breaking API changes
+  or a touying major bump → major; docs and layout fixes → patch.
+- GitHub Releases are optional; if used, paste the changelog section as the
+  notes.
+
 ## Layout
 
 - `dewfall.typ` — the entire theme. Entry point is `dewfall-theme(...)`, a
