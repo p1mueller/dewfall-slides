@@ -22,7 +22,7 @@
 #let theme = palette-entry.at(if dark-theme { "dark" } else { "light" })
 
 // Style variants via inputs (looped over by `compile-all.sh`); the defaults
-// reproduce the configuration this deck shipped with.
+// below are the deck's current working configuration.
 #let title-style = sys.inputs.at("title-style", default: "ruled")
 #let header-style = sys.inputs.at("header-style", default: "dots-filled")
 #let section-style = sys.inputs.at("section-style", default: "ruled")
