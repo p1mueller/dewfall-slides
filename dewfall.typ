@@ -16,9 +16,19 @@
 
 /// The theme's default (light) palette. Also the fallback for the
 /// components when they are used outside `dewfall-theme`.
+///
+/// Besides the brand and neutral colors, the palette carries the semantic
+/// colors most modern themes have (`secondary`, `info`, `success`,
+/// `warning`, `danger`). Override any of them per theme — dark palettes
+/// should use brighter variants of the semantic colors.
 #let default-colors = (
   primary: rgb("#0E7490"),
   accent: rgb("#06B6D4"),
+  secondary: rgb("#7C3AED"),
+  info: rgb("#2563EB"),
+  success: rgb("#16A34A"),
+  warning: rgb("#D97706"),
+  danger: rgb("#DC2626"),
   neutral-darkest: rgb("#0F172A"),
   neutral-dark: rgb("#475569"),
   neutral-light: rgb("#F1F5F9"),
@@ -30,13 +40,16 @@
 /// `dewfall-theme` refreshes it whenever a slide is set up.
 #let _dew-colors = state("dewfall-colors", default-colors)
 
-/// The accent color of each callout `kind`. `note` and `tip` follow the
-/// theme palette; `warning` and `danger` are fixed semantic colors.
+/// The color of each callout/badge `kind`. All of them come from the theme
+/// palette, so custom and dark palettes are respected.
 #let _callout-colors(c) = (
   note: c.primary,
   tip: c.accent,
-  warning: rgb("#D97706"),
-  danger: rgb("#DC2626"),
+  secondary: c.secondary,
+  info: c.info,
+  success: c.success,
+  warning: c.warning,
+  danger: c.danger,
 )
 
 /// The signature dewfall gradient, used for rules, bars and fills.
@@ -52,6 +65,30 @@
   height: height,
   radius: 999pt,
   fill: if color == none { dew-gradient(self, angle: 90deg) } else { color },
+)
+
+/// The slide title line: a small gradient bar next to bold text. Shown at
+/// the top of every slide by the default `subslide-preamble`, and reused by
+/// the outline slides so that every slide title looks the same. The ink
+/// fill is explicit: outline slides do not pass through `slide()`, which is
+/// where the body text color is set.
+#let dew-slide-title(self, title) = block(
+  inset: (bottom: 0.5em),
+  grid(
+    columns: (auto, 1fr),
+    column-gutter: 0.6em,
+    align(horizon, rect(
+      width: 0.18em,
+      height: 0.9em,
+      radius: 999pt,
+      fill: gradient.linear(
+        self.colors.primary,
+        self.colors.accent,
+        angle: 180deg,
+      ),
+    )),
+    text(1.2em, weight: "bold", fill: self.colors.neutral-darkest, title),
+  ),
 )
 
 /// Soft radial "dew drops" for the corners of a slide.
@@ -377,17 +414,8 @@
           self,
           {
             text(size: 1.9em, weight: "bold", info.title)
-            if style != "simple" {
-              dew-rule(
-                self,
-                width: 35%,
-                color: if style == "filled" {
-                  soft(self.colors.neutral-lightest, 70%)
-                },
-              )
-            }
             if info.subtitle != none {
-              v(0.4em)
+              v(-0.8em)
               text(
                 size: 1em,
                 fill: if style == "filled" {
@@ -398,9 +426,19 @@
                 info.subtitle,
               )
             }
+            if style == "ruled" {
+              v(0.5em)
+              dew-rule(
+                self,
+                width: 35%,
+                color: if style == "filled" {
+                  soft(self.colors.neutral-lightest, 70%)
+                },
+              )
+            }
           },
         )
-        v(1.4em)
+        if style == "filled" { v(0.7em) } else { v(1.4em) }
         if info.author != none {
           block(spacing: 1em, text(size: 0.95em, weight: "medium", info.author))
         }
@@ -457,16 +495,7 @@
       numbering: none,
     )))
       + components.adaptive-columns(
-        start: {
-          text(
-            1.4em,
-            fill: self.colors.neutral-darkest,
-            weight: "bold",
-            utils.call-or-display(self, title),
-          )
-          v(0.4em)
-          dew-rule(self, width: 30%)
-        },
+        start: dew-slide-title(self, utils.call-or-display(self, title)),
         text(
           fill: self.colors.neutral-darkest,
           outline(
@@ -516,16 +545,7 @@
   let setting(title, args, outline, body) = {
     if outline {
       components.adaptive-columns(
-        start: {
-          text(
-            1.4em,
-            fill: self.colors.neutral-darkest,
-            weight: "bold",
-            utils.call-or-display(self, title),
-          )
-          v(0.4em)
-          dew-rule(self, width: 30%)
-        },
+        start: dew-slide-title(self, utils.call-or-display(self, title)),
         text(
           fill: self.colors.neutral-darkest,
           components.progressive-outline(
@@ -566,7 +586,8 @@
                   numbered: self.store.new-section.numbered,
                 ),
               )
-              if style != "simple" {
+              if style == "ruled" {
+                v(-1em)
                 dew-rule(
                   self,
                   width: 40%,
@@ -636,9 +657,10 @@
 ///
 /// Example: `#dew-callout(kind: "tip", title: [Remember])[Content]`
 ///
-/// - kind (str): One of `"note"`, `"tip"`, `"warning"`, `"danger"`. `note`
-///   uses the theme's primary color, `tip` its accent color; `warning` and
-///   `danger` are fixed amber/red.
+/// - kind (str): One of `"note"`, `"tip"`, `"secondary"`, `"info"`,
+///   `"success"`, `"warning"`, `"danger"`. Each maps to a palette color —
+///   `note` is the primary color, `tip` the accent color, the rest the
+///   matching semantic color.
 ///
 /// - title (content, none): An optional bold title above the body.
 #let dew-callout(kind: "note", title: none, body) = context {
@@ -646,7 +668,7 @@
   let base = _callout-colors(c).at(kind, default: none)
   if base == none {
     panic(
-      "Unknown callout kind \"" + kind + "\", expected one of note, tip, warning, danger",
+      "Unknown callout kind \"" + kind + "\", expected one of note, tip, secondary, info, success, warning, danger",
     )
   }
   block(
@@ -699,8 +721,8 @@
           fill: gradient.linear(c.primary, c.accent, angle: 90deg),
         ),
       )
+      #v(-0.4em)
     ]
-    #v(-0.4em)
     #body
   ]
 }
@@ -724,7 +746,7 @@
   )[
     #if title != none [
       #text(weight: "bold", fill: c.primary)[#title]
-      #v(0.35em)
+      #v(-0.4em)
     ]
     #body
   ]
@@ -766,18 +788,29 @@
 
 /// A small inline pill for tags or labels. Works inside text and headings.
 ///
-/// Example: `#dew-badge[New]`
-#let dew-badge(body) = context {
+/// Example: `#dew-badge(kind: "success")[Stable]`
+///
+/// - kind (str): One of the semantic kinds `"note"`, `"tip"`, `"secondary"`,
+///   `"info"`, `"success"`, `"warning"`, `"danger"`. Default is `"note"`
+///   (the theme's primary color).
+///
+/// - color (color, none): An explicit color; overrides `kind`.
+#let dew-badge(kind: "note", color: none, body) = context {
   let c = _dew-colors.get()
+  let base = if color != none {
+    color
+  } else {
+    _callout-colors(c).at(kind, default: c.primary)
+  }
   box(
     radius: 999pt,
-    fill: soft(c.primary, 14%),
+    fill: soft(base, 14%),
     inset: (x: 0.5em, y: 0.18em),
   )[
     #text(
       size: 0.72em,
       weight: "bold",
-      fill: c.primary,
+      fill: base,
       tracking: 0.4pt,
     )[#body]
   ]
@@ -836,12 +869,21 @@
 /// config-colors(
 ///   primary: rgb("#0E7490"),
 ///   accent: rgb("#06B6D4"),
+///   secondary: rgb("#7C3AED"),
+///   info: rgb("#2563EB"),
+///   success: rgb("#16A34A"),
+///   warning: rgb("#D97706"),
+///   danger: rgb("#DC2626"),
 ///   neutral-darkest: rgb("#0F172A"),
 ///   neutral-dark: rgb("#475569"),
 ///   neutral-light: rgb("#F1F5F9"),
 ///   neutral-lightest: rgb("#FFFFFF"),
 /// )
 /// ```
+///
+/// The semantic colors (`secondary`, `info`, `success`, `warning`,
+/// `danger`) are what `dew-callout` and `dew-badge` kinds map to; dark
+/// palettes should override them with brighter variants.
 ///
 /// - aspect-ratio (string): The aspect ratio of the slides. Default is `16-9`.
 ///
@@ -880,9 +922,10 @@
 ///
 /// - alpha (fraction, float): The alpha of transparency for progressive outlines and mini-slides. Default is `60%`.
 ///
-/// - colors (dictionary): The colors of the theme, see above.
+/// - colors (dictionary): The colors of the theme, see above. Any subset
+///   may be given; missing keys fall back to `default-colors`.
 ///
-/// - subslide-preamble (content, function): The preamble of the subslide. Default is a small gradient bar next to the current heading.
+/// - subslide-preamble (content, function): The preamble of the subslide. Default is `dew-slide-title` — a small gradient bar next to the current heading — which the outline slides reuse for their titles.
 ///
 /// The theme also provides content components — `dew-callout`, `dew-card`,
 /// `dew-keypoint`, `dew-quote`, `dew-badge`, `dew-divider` and
@@ -896,23 +939,9 @@
   new-section: (),
   outline-depth: auto,
   alpha: 60%,
-  subslide-preamble: self => block(
-    inset: (bottom: 0.5em),
-    grid(
-      columns: (auto, 1fr),
-      column-gutter: 0.5em,
-      align(horizon, rect(
-        width: 0.16em,
-        height: 0.8em,
-        radius: 999pt,
-        fill: self.colors.primary,
-      )),
-      text(
-        1.15em,
-        weight: "bold",
-        utils.display-current-heading(depth: self.slide-level, style: auto),
-      ),
-    ),
+  subslide-preamble: self => dew-slide-title(
+    self,
+    utils.display-current-heading(depth: self.slide-level, style: auto),
   ),
   colors: (),
   ..args,

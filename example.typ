@@ -12,9 +12,9 @@
 
 // Style variants via inputs (looped over by `compile-all.sh`); the defaults
 // reproduce the configuration this deck shipped with.
-#let title-style = sys.inputs.at("title-style", default: "ruled")
+#let title-style = sys.inputs.at("title-style", default: "filled")
 #let header-style = sys.inputs.at("header-style", default: "dots-filled")
-#let section-style = sys.inputs.at("section-style", default: "ruled")
+#let section-style = sys.inputs.at("section-style", default: "outline")
 
 // fletcher bindings for touying
 #let fletcher-diagram = touying-reduce.with(fletcher)
@@ -27,6 +27,11 @@
   (
     primary: rgb("#22D3EE"),
     accent: rgb("#67E8F9"),
+    secondary: rgb("#A78BFA"),
+    info: rgb("#60A5FA"),
+    success: rgb("#4ADE80"),
+    warning: rgb("#FBBF24"),
+    danger: rgb("#F87171"),
     neutral-lightest: rgb("#0F172A"),
     neutral-light: rgb("#1E293B"),
     neutral-dark: rgb("#CBD5E1"),
@@ -220,10 +225,13 @@ CeTZ Animation in Touying:
 
 Fletcher Animation in Touying:
 
+// Node bodies are literals, so they pick up the theme's inline-raw color
+// (primary). The node fill must therefore stay light in light mode and dark
+// in dark mode, or the node text has no contrast against it.
 #let (start_color, stop_color) = if dark-theme {
-  (theme.primary, theme.primary.darken(60%))
+  (theme.primary.darken(70%), theme.primary.darken(88%))
 } else {
-  (theme.primary.lighten(80%), theme.primary)
+  (theme.primary.lighten(92%), theme.primary.lighten(70%))
 }
 #fletcher-diagram(
   node-stroke: .1em + theme.neutral-darkest,
@@ -297,21 +305,26 @@ Fletcher Animation in Touying:
 
 == Callouts
 
-#dew-callout(kind: "note", title: [Note])[
-  Callouts follow the theme palette — the tint adapts in dark mode.
-]
-
-#dew-callout(kind: "tip", title: [Tip])[
-  `tip` uses the accent color; `warning`/`danger` are fixed. Code:
-  `self.store`.
-]
-
-#dew-callout(kind: "tip")[
-  No title was added here.
-]
-
-#dew-callout(kind: "warning", title: [Heads up])[
-  Even badges (#dew-badge[Beta]) compose inside callouts.
+#dew-columns(2)[
+  #dew-callout(kind: "note", title: [Note])[
+    Palette-driven — the tint adapts in dark mode.
+  ]
+  #dew-callout(kind: "tip", title: [Tip])[
+    Uses the accent color. Code: `self.store`.
+  ]
+  #dew-callout(kind: "info")[
+    A title is optional.
+  ]
+][
+  #dew-callout(kind: "success", title: [Success])[
+    Badges take the same kinds: #dew-badge(kind: "success")[Stable].
+  ]
+  #dew-callout(kind: "warning", title: [Heads up])[
+    All semantic colors come from the palette.
+  ]
+  #dew-callout(kind: "danger", title: [Danger])[
+    Tints stay readable in both modes.
+  ]
 ]
 
 == Cards and keypoints
