@@ -206,6 +206,37 @@
   danger: c.danger,
 )
 
+/// Resolves a callout/badge `kind` to its palette color, panicking with the
+/// full kind list on unknown kinds. `what` names the component in the error
+/// message ("callout" or "badge").
+#let _callout-color(c, kind, what) = {
+  let colors = _callout-colors(c)
+  let base = colors.at(kind, default: none)
+  if base == none {
+    panic("Unknown " + what + " kind \"" + kind + "\", expected one of " + colors.keys().map(k => "\"" + k + "\"").join(", "))
+  }
+  base
+}
+
+/// The style names accepted by the string-dispatched slides: title pages use
+/// the base set, section slides additionally accept `"outline"`. Shared so
+/// the dispatch checks and the panic messages cannot drift apart.
+#let _title-styles = ("simple", "ruled", "filled")
+#let _section-styles = ("simple", "ruled", "filled", "outline")
+
+/// Builds the shared "<name> style must be either 'a', 'b' or 'c'" panic
+/// message from a style list. `tail` is an extra option (e.g. "a function")
+/// appended after the full comma-separated list.
+#let _style-message(name, styles, tail: none) = {
+  let quoted = styles.map(s => "'" + s + "'")
+  let list = if tail != none {
+    quoted.join(", ") + " or " + tail
+  } else {
+    quoted.slice(0, quoted.len() - 1).join(", ") + " or " + quoted.last()
+  }
+  name + " style must be either " + list
+}
+
 /// The theme's signature solid fill (the primary color), used for rules,
 /// bars and filled surfaces.
 #let dew-fill(self) = self.colors.primary
@@ -663,6 +694,10 @@
 ///
 /// - config (dictionary): The configuration of the slide. You can use `config-xxx` to set the configuration of the slide. For more several configurations, you can use `utils.merge-dicts` to merge them.
 ///
+/// - title (content, str, function): The title shown on `outline`-style
+///   section slides (other styles show the current heading instead). Default
+///   is `utils.i18n-outline-title`, the localized "Outline".
+///
 /// - body (array): The contents of the slide.
 #let new-section-slide(
   config: (:),
@@ -671,13 +706,12 @@
   body,
 ) = touying-slide-wrapper(self => {
   let style = self.store.new-section.style
-  let custom = not ("simple", "ruled", "filled", "outline").contains(style)
+  let custom = not _section-styles.contains(style)
 
   if custom and type(style) != function {
-    panic("New section style must be either 'simple', 'ruled', 'filled', 'outline' or a function")
+    panic(_style-message("New section", _section-styles, tail: "a function"))
   }
   let outlined = style == "outline"
-  let filled = style == "filled"
 
   self = _dew-merge(
     self,
@@ -803,12 +837,7 @@
 /// - title (content, none): An optional bold title above the body.
 #let dew-callout(kind: "note", title: none, body) = context {
   let c = _dew-colors.get()
-  let base = _callout-colors(c).at(kind, default: none)
-  if base == none {
-    panic(
-      "Unknown callout kind \"" + kind + "\", expected one of note, tip, secondary, info, success, warning, danger",
-    )
-  }
+  let base = _callout-color(c, kind, "callout")
   block(
     width: 100%,
     above: 0.4em,
@@ -938,13 +967,7 @@
   let base = if color != none {
     color
   } else {
-    let base = _callout-colors(c).at(kind, default: none)
-    if base == none {
-      panic(
-        "Unknown badge kind \"" + kind + "\", expected one of note, tip, secondary, info, success, warning, danger",
-      )
-    }
-    base
+    _callout-color(c, kind, "badge")
   }
   box(
     radius: 999pt,
@@ -1145,8 +1168,8 @@
   )
   colors = _dew-merge(default-colors, colors)
 
-  if not ("simple", "ruled", "filled").contains(title-page.style) {
-    panic("Title page style must be either 'simple', 'ruled' or 'filled'")
+  if not _title-styles.contains(title-page.style) {
+    panic(_style-message("Title page", _title-styles))
   }
   if new-section.style == auto {
     new-section.style = title-page.style
