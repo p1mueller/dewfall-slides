@@ -135,8 +135,12 @@ typst compile example.typ --input palette=fog  # another palette
 `section-style` and `header-style` (see the top of the file for the current
 defaults).
 
-`./compile-all.sh [palette...]` compiles the full style matrix — 3 title/
-section styles × 5 header styles × light/dark = 30 PDFs per palette, written
-to `build/example-<palette>-<title>-<header>-<light|dark>.pdf`. Without
-arguments it compiles the `dewfall` palette; pass palette names to compile
-several at once.
+`./compile-all.sh [palette...]` compiles the full style matrix — 4 title/
+section pairs (the three synced styles plus `outline`, which only exists for
+section slides) × 5 header styles × light/dark = 40 PDFs per palette, written
+to `build/example-<palette>-<title>-<section>-<header>-<light|dark>.pdf`.
+Without arguments it compiles the `dewfall` palette; pass palette names to
+compile several at once. `./compile-all.sh --fixed <palettes...>` compiles
+only one configuration per palette (title `ruled`, header `dots-filled`,
+section `ruled`, light and dark) — CI uses it for the palettes other than
+`dewfall`.
