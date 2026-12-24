@@ -45,6 +45,34 @@ Subslides animate in one step at a time.
 `example.typ` is a complete, runnable configuration exercising every theme
 feature — start there for a full setup.
 
+## Using it in other projects
+
+The theme is a single file with one dependency — touying 0.8.1, which Typst
+fetches from the registry on first compile. The example deck, palettes and
+scripts are development extras; ship only `dewfall.typ`.
+
+**Copy the file** — drop `dewfall.typ` next to your document and import it:
+
+```typst
+#import "dewfall.typ": *
+
+#show: dewfall-theme.with(colors: dew-palettes.ember.light)
+```
+
+**Git submodule** — keeps the theme updatable with
+`git submodule update --remote`:
+
+```sh
+git submodule add <repo-url> themes/dewfall
+```
+
+```typst
+#import "themes/dewfall/dewfall.typ": *
+```
+
+Note that the theme pins `@preview/touying:0.8.1`; if you bump touying in
+your project, re-check the theme against the new version.
+
 ## Palettes
 
 Five named palettes, each with a `light:` and a `dark:` variant covering all
