@@ -40,8 +40,8 @@ fi
 
 # Validate palette names against the top-level keys of `dew-palettes` in
 # dewfall.typ; skip the check when the keys cannot be extracted.
-known=$(sed -n '/^#let dew-palettes = (/,/^)/p' dewfall.typ \
-  | grep -oE '^  [a-z][a-z-]*:' | tr -d ' :')
+known=$(sed -n '/^#let dew-palettes = (/,/^)/p' dewfall.typ |
+  grep -oE '^  [a-z][a-z-]*:' | tr -d ' :')
 if [ -n "$known" ]; then
   for p in "${PALETTES[@]}"; do
     if ! printf '%s\n' "$known" | grep -qx "$p"; then
@@ -98,4 +98,5 @@ export BUILT
   echo "$out" >> "$BUILT"
 ' _
 
-echo "done: $(wc -l < "$BUILT") PDFs in $OUT/"
+echo "done: $(wc -l <"$BUILT") PDFs in $OUT/"
+
