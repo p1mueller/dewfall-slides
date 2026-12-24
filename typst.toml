@@ -1,0 +1,8 @@
+[package]
+name = "dewfall"
+version = "0.1.0"
+entrypoint = "dewfall.typ"
+authors = ["Patrik Müller <patrik.mueller@ost.ch>"]
+license = "MIT"
+description = "A modern presentation theme for Touying with named light/dark palettes and content components."
+repository = "https://github.com/p1mueller/dewfall-slides"

@@ -1,13 +1,35 @@
-#import "@preview/touying:0.7.4": *
+#import "@preview/touying:0.8.1": *
 #import "dewfall.typ": *
-#import "@preview/cetz:0.5.2"
-#import "@preview/fletcher:0.5.8" as fletcher: edge, node
-#import "@preview/numbly:0.1.0": numbly
+#import "@preview/cetz:0.5.3"
+#import "@preview/fletcher:0.6.0" as fletcher: edge, node
+// Only used by the commented-out `numbly` heading numbering further down.
+//#import "@preview/numbly:0.1.0": numbly
 #import "@preview/theorion:0.6.0": *
+// `cosmos` is not imported from the registry: theorion re-exports its
+// internal `cosmos` module through `: *`, and `clouds` is theorion's badge
+// theme. Hence the bare module path below.
 #import cosmos.clouds: *
 #show: show-theorion
 
-#let dark-theme = true
+// Dark mode via `typst compile example.typ --input dark=true`
+#let dark-theme = sys.inputs.at("dark", default: "false") == "true"
+
+// Palette via `--input palette=<name>`; the names come from `dew-palettes`
+// (dewfall.typ): dewfall | ember | sakura | noir | fog.
+#let palette = sys.inputs.at("palette", default: "dewfall")
+#let palette-entry = dew-palettes.at(palette, default: none)
+#if palette-entry == none {
+  panic(
+    "Unknown palette \"" + palette + "\", known palettes: " + dew-palettes.keys().join(", "),
+  )
+}
+#let theme = palette-entry.at(if dark-theme { "dark" } else { "light" })
+
+// Style variants via inputs (looped over by `compile-all.sh`); the defaults
+// below are the deck's current working configuration.
+#let title-style = sys.inputs.at("title-style", default: "ruled")
+#let header-style = sys.inputs.at("header-style", default: "dots-filled")
+#let section-style = sys.inputs.at("section-style", default: "ruled")
 
 // fletcher bindings for touying
 #let fletcher-diagram = touying-reduce.with(fletcher)
@@ -16,36 +38,16 @@
 //#let cetz-canvas = touying-reducer.with(reduce: cetz.canvas, cover: cetz.draw.hide.with(bounds: true))
 #let cetz-canvas = touying-reduce.with(cetz)
 
-#let theme = if dark-theme {
-  (
-    primary: rgb("#00B1E3"),
-    // primary: rgb("#00aa58"),
-    neutral-lightest: rgb("#202020"),
-    neutral-light: rgb("#404040"),
-    neutral-dark: rgb("#f3f3f3"),
-    neutral-darkest: rgb("#ffffff"),
-  )
-} else {
-  (
-    primary: rgb("#3558AA"),
-    // primary: rgb("#0c4842"),
-    neutral-darkest: rgb("#000000"),
-    neutral-dark: rgb("#202020"),
-    neutral-light: rgb("#f3f3f3"),
-    neutral-lightest: rgb("#ffffff"),
-  )
-}
-
 #show: dewfall-theme.with(
   aspect-ratio: "16-9",
   title-page: (
-    style: "ruled",
+    style: title-style,
     radius: 1em,
     inset: 1em,
     width: 80%,
   ),
   header: (
-    style: "dots-filled",
+    style: header-style,
     inline: false,
   ),
   footer: (
@@ -53,24 +55,34 @@
     margin: 0.5em,
   ),
   new-section: (
-    style: "ruled",
+    style: section-style,
+    // Reference for a fully custom section slide: `style` also accepts a
+    // function. Kept commented out as a starting point.
     // style: self => align(center + horizon, text(
     //   fill: green,
-    //   components.progressive-outline(depth: 1, title: ""),
+    //   heading(
+    //     //place invisible heading so that the title is discoverable via get-current-heading
+    //     level: self.slide-level,
+    //     utils.call-or-display(self, "New Section Slide"),
+    //     bookmarked: false,
+    //     outlined: false,
+    //     numbering: none,
+    //   )
+    //     + components.progressive-outline(depth: 1, title: none),
     // )),
-    height: 4pt,
     width: 60%,
     inset: 2em,
     radius: 1em,
     header: false,
     footer: false,
-    numbered: true,
+    numbered: false,
   ),
   outline-depth: 2,
   config-common(frozen-counters: (theorem-counter,), datetime-format: "[day].[month].[year]"), // freeze theorem counter for animation
   config-info(
     title: [My Slides Tèmpläte],
-    subtitle: [Hopefully easy and beautiful slides in typst \ ] + $integral_0^infinity e^(1/2 ((x-mu)/sigma)^2)$,
+    subtitle: [Hopefully easy and beautiful slides in typst \ ]
+      + $display(integral_0^infinity e^(1/2 ((x-mu)/sigma)^2))$,
     author: [Patrik Müller, Johne Doe & Du],
     date: datetime.today(),
     institution: [Your Institutiön],
@@ -102,7 +114,7 @@
 
 // #components.adaptive-columns(outline(title: none, indent: 1em))
 
-= Animation
+= Animation #short-heading[Motion]
 
 == Simple Animation
 
@@ -154,8 +166,8 @@ use #only("2-")[`#only` function] for not reserving space,
 
 #focus-slide([
   WAKE UP!!!
-  #circle("Hi", fill: red, radius: 2cm, stroke: theme.neutral-lightest + 3pt)
-  #rect(text([Test], fill: theme.neutral-lightest, weight: "extrabold"), fill: green, width: 30%, height: 20%)
+  #circle("Hi", fill: theme.danger, radius: 2cm, stroke: theme.neutral-lightest + 3pt)
+  #rect(text([Test], fill: theme.neutral-lightest, weight: "extrabold"), fill: theme.success, width: 30%, height: 20%)
 ])
 
 == Math Equation Animation
@@ -204,10 +216,13 @@ CeTZ Animation in Touying:
 
 Fletcher Animation in Touying:
 
+// Node bodies are literals, so they pick up the theme's inline-raw color
+// (primary). The node fill must therefore stay light in light mode and dark
+// in dark mode, or the node text has no contrast against it.
 #let (start_color, stop_color) = if dark-theme {
-  (theme.primary, theme.primary.darken(60%))
+  (theme.primary.darken(70%), theme.primary.darken(88%))
 } else {
-  (theme.primary.lighten(80%), theme.primary)
+  (theme.primary.lighten(92%), theme.primary.lighten(70%))
 }
 #fletcher-diagram(
   node-stroke: .1em + theme.neutral-darkest,
@@ -225,7 +240,7 @@ Fletcher Animation in Touying:
     stroke: theme.neutral-darkest,
   ),
   node((0, 0), `reading`, radius: 2em),
-  edge((0, 0), (0, 0), `read()`, "--|>", bend: 130deg),
+  edge((0, 0), `read()`, "--|>", loop: top, size: 3em),
   pause,
   edge(`read()`, "-|>"),
   node((1, 0), `eof`, radius: 2em),
@@ -275,6 +290,63 @@ Fletcher Animation in Touying:
 #proof[
   For any $n > 2$, consider $ n! + 2, quad n! + 3, quad ..., quad n! + n $
 ]
+
+
+= Components #short-heading[Blocks]
+
+== Callouts
+
+#dew-columns(2)[
+  #dew-callout(kind: "note", title: [Note])[
+    Palette-driven — the tint adapts in dark mode.
+  ]
+  #dew-callout(kind: "tip", title: [Tip])[
+    Uses the accent color. Code: `self.store`.
+  ]
+  #dew-callout(kind: "info", title: [Info])[
+    A title is optional.
+  ]
+][
+  #dew-callout(kind: "success", title: [Success])[
+    Badges take the same kinds: #dew-badge(kind: "success")[Stable].
+  ]
+  #dew-callout(kind: "warning", title: [Heads up])[
+    All semantic colors come from the palette.
+  ]
+  #dew-callout(kind: "danger", title: [Danger])[
+    Tints stay readable in both modes.
+  ]
+]
+
+== Cards and keypoints
+
+#dew-columns(2)[
+  #dew-card(title: [Simple])[
+    Short content in a soft card with a hairline border.
+  ]
+][
+  #dew-card(title: [Structured])[
+    - Lists work too
+    - As do nested components
+  ]
+]
+
+#dew-keypoint(title: [Takeaway])[
+  Bordered boxes mark the one thing to remember.
+]
+
+== Quotes, dividers and code
+
+#dew-quote(author: [Grace Hopper])[
+  Most dangerous phrase in any language: "We've always done it this
+  way."
+]
+
+#dew-divider()
+
+```typ
+#let code = "code blocks are styled by the theme"
+```
 
 
 = Others

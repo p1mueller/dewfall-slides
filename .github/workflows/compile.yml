@@ -1,0 +1,41 @@
+name: Compile
+
+on:
+  push:
+    branches:
+      - master
+      - dev
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-adwaita-sans fonts-noto-core fonts-dejavu-core
+
+      - name: Setup Typst
+        uses: typst-community/setup-typst@v5
+
+      - name: Warm package cache
+        run: typst compile example.typ /tmp/warmup.pdf
+
+      - name: Compile style matrix (dewfall)
+        run: ./compile-all.sh dewfall
+
+      - name: Compile other palettes (ruled / dots-filled / ruled)
+        run: ./compile-all.sh --fixed ember sakura fog noir
+
+      - name: Upload PDF files
+        uses: actions/upload-artifact@v6
+        with:
+          name: slides-pdf
+          path: build/*.pdf
