@@ -28,8 +28,11 @@ jobs:
       - name: Warm package cache
         run: typst compile example.typ /tmp/warmup.pdf
 
-      - name: Compile style matrix
-        run: ./compile-all.sh dewfall ember sakura fog noir
+      - name: Compile style matrix (dewfall)
+        run: ./compile-all.sh dewfall
+
+      - name: Compile other palettes (ruled / dots-filled / ruled)
+        run: ./compile-all.sh --fixed ember sakura fog noir
 
       - name: Upload PDF files
         uses: actions/upload-artifact@v6
