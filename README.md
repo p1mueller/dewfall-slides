@@ -73,6 +73,12 @@ git submodule add <repo-url> themes/dewfall
 Note that the theme pins `@preview/touying:0.8.1`; if you bump touying in
 your project, re-check the theme against the new version.
 
+**LLM-assisted authoring** — the repo ships an agent skill in
+`.agents/skills/dewfall-slides/` (OpenCode, Claude-code-compatible tools and
+other `.agents/skills` readers pick it up automatically when working in the
+repo; copy or symlink it into your global skills directory to use it from
+any project).
+
 ## Palettes
 
 Five named palettes, each with a `light:` and a `dark:` variant covering all
