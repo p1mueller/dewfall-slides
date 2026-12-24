@@ -6,6 +6,18 @@ surfaces, soft dew-drop corner decorations, a modern type scale, and named
 light/dark color palettes. The whole theme is a single file (`dewfall.typ`)
 whose only dependency is touying.
 
+## Preview
+
+`dewfall` palette, light and dark:
+
+| Light                                     | Dark                                      |
+| ----------------------------------------- | ----------------------------------------- |
+| ![Light title slide](preview/dewfall-light-title.png) | ![Dark title slide](preview/dewfall-dark-title.png) |
+
+Content slide with the solid-fill header, the title line and the callouts:
+
+![Content slide](preview/dewfall-light-content.png)
+
 ## Quick start
 
 ```typst
