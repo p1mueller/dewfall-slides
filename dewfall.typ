@@ -1,10 +1,105 @@
-// This theme is inspired by Dewdrop written by https://github.com/OrangeX4
-// https://github.com/touying-typ/touying/blob/main/themes/dewdrop.typ
+// dewfall — a modern presentation theme for Touying.
+//
+// A redesign of the original dewfall theme (itself inspired by Dewdrop,
+// https://github.com/touying-typ/touying/blob/main/themes/dewdrop.typ),
+// rebuilt for Touying 0.8: gradient accents, soft dew-drop decorations,
+// a modern type scale and a coherent light/dark palette.
 
-// TODO: Clean up
+#import "@preview/touying:0.8.1": *
 
+/// The font stack the theme uses by default. Override with `font:` in
+/// `dewfall-theme` if you prefer another typeface.
+#let default-font = ("Adwaita Sans", "Noto Sans", "DejaVu Sans")
 
-#import "@preview/touying:0.7.4": *
+/// A color with the given alpha (0%-100%).
+#let soft(color, value) = color.transparentize(100% - value)
+
+/// The theme's default (light) palette. Also the fallback for the
+/// components when they are used outside `dewfall-theme`.
+#let default-colors = (
+  primary: rgb("#0E7490"),
+  accent: rgb("#06B6D4"),
+  neutral-darkest: rgb("#0F172A"),
+  neutral-dark: rgb("#475569"),
+  neutral-light: rgb("#F1F5F9"),
+  neutral-lightest: rgb("#FFFFFF"),
+)
+
+/// The theme's colors, published as a state so that the components below can
+/// read them from anywhere — component functions have no access to `self`.
+/// `dewfall-theme` refreshes it whenever a slide is set up.
+#let _dew-colors = state("dewfall-colors", default-colors)
+
+/// The accent color of each callout `kind`. `note` and `tip` follow the
+/// theme palette; `warning` and `danger` are fixed semantic colors.
+#let _callout-colors(c) = (
+  note: c.primary,
+  tip: c.accent,
+  warning: rgb("#D97706"),
+  danger: rgb("#DC2626"),
+)
+
+/// The signature dewfall gradient, used for rules, bars and fills.
+#let dew-gradient(self, angle: 120deg) = gradient.linear(
+  self.colors.primary,
+  self.colors.accent,
+  angle: angle,
+)
+
+/// A thin rounded rule filled with the theme gradient (or `color`).
+#let dew-rule(self, width: 100%, height: 3pt, color: none) = rect(
+  width: width,
+  height: height,
+  radius: 999pt,
+  fill: if color == none { dew-gradient(self, angle: 90deg) } else { color },
+)
+
+/// Soft radial "dew drops" for the corners of a slide.
+#let dew-drops(self, color: none) = {
+  let main = if color == none { self.colors.accent } else { color }
+  place(
+    top + right,
+    dx: -70pt,
+    dy: -120pt,
+    circle(
+      radius: 150pt,
+      fill: gradient.radial(
+        soft(main, 30%),
+        soft(main, 0%),
+        center: (35%, 30%),
+        radius: 80%,
+      ),
+    ),
+  )
+  place(
+    bottom + left,
+    dx: -50pt,
+    dy: 60pt,
+    circle(
+      radius: 90pt,
+      fill: gradient.radial(
+        soft(main, 18%),
+        soft(main, 0%),
+        center: (35%, 30%),
+        radius: 80%,
+      ),
+    ),
+  )
+}
+
+/// Rounded progress bar with a gradient fill over a soft track.
+#let progress-bar(self, height: 3pt) = utils.touying-progress(ratio => block(
+  width: 100%,
+  height: height,
+  radius: 999pt,
+  fill: soft(self.colors.neutral-dark, 20%),
+  clip: true,
+  rect(
+    width: ratio * 100%,
+    height: 100%,
+    fill: dew-gradient(self, angle: 90deg),
+  ),
+))
 
 #let cell = block.with(
   width: 100%,
@@ -15,108 +110,99 @@
   breakable: false,
 )
 
+/// Paints `body` in a gradient box ("filled") or passes it through ("ruled",
+/// "simple"). The rule under a title is added by the callers.
 #let framed-text(self, body, width: auto, radius: 1em, inset: 1em, style: "filled") = {
-  let (bg_color, fg_color) = if style == "filled" {
-    (self.colors.primary, self.colors.neutral-lightest)
-  } else {
-    (self.colors.neutral-lightest, self.colors.primary)
-  }
-  // Title & subtitle
-  block(
-    fill: bg_color,
-    width: width,
-    radius: radius,
+  if style == "filled" {
     block(
+      fill: dew-gradient(self, angle: 135deg),
+      width: width,
+      radius: radius,
       inset: inset,
-      text(fill: fg_color, body)
-        + (
-          if style == "ruled" {
-            align(center, line(length: 100%, stroke: fg_color))
-          }
-        ),
-    ),
-  )
+      block(inset: 0pt, text(fill: self.colors.neutral-lightest, body)),
+    )
+  } else {
+    block(
+      width: width,
+      inset: 0pt,
+      text(fill: self.colors.neutral-darkest, body),
+    )
+  }
 }
-
 
 #let simple-navigation(
   self: none,
   short-heading: true,
   primary: white,
   secondary: gray,
-  background: black,
+  background: none,
   logo: none,
 ) = (
   context {
-    let body() = {
-      let sections = query(heading.where(level: 1, outlined: true))
-      if sections.len() == 0 {
-        return
-      }
-      let current-page = here().page()
-      set text(size: 0.8em)
-      let items = ()
-      for (section, next-section) in sections.zip(sections.slice(1) + (none,)) {
-        items.push({
-          set text(fill: if section.location().page() <= current-page
-            and (
-              next-section == none or current-page < next-section.location().page()
-            ) {
-            primary
-          } else {
-            secondary
-          })
-          box(inset: 0.0em)[#link(
+    let sections = query(heading.where(level: 1, outlined: true))
+    if sections.len() == 0 {
+      return
+    }
+    let current-page = here().page()
+    let items = ()
+    for (section, next-section) in sections.zip(sections.slice(1) + (none,)) {
+      let current = (
+        section.location().page() <= current-page
+          and (
+            next-section == none or current-page < next-section.location().page()
+          )
+      )
+      items.push({
+        set text(size: 0.75em)
+        text(
+          fill: if current { primary } else { secondary },
+          weight: if current { "bold" } else { "regular" },
+          link(
             section.location(),
             if short-heading {
-              utils.short-heading(self: self, section)
+              utils._short-heading(self: self, section)
             } else {
               section.body
             },
-          )<touying-link>]
-        })
-        items.push([])
+          ),
+        )
+      })
+      if section != sections.last() {
+        items.push(
+          rect(
+            width: 1pt,
+            height: 0.7em,
+            radius: 1pt,
+            fill: soft(secondary, 50%),
+          ),
+        )
       }
-
-      let columns = if items.len() >= 2 { (auto,) + (int(items.len() / 2) - 1) * (1fr, auto) } else { auto }
-      grid(
-        columns: columns,
-        ..items,
-      )
     }
-    block(
-      fill: background,
-      inset: 0pt,
-      outset: 0pt,
+    let nav = block(
+      inset: (x: 1em, y: 0.6em),
       grid(
-        align: center + horizon,
-        columns: (self.store.header.x, 1fr, self.store.header.x),
-        rows: 1.8em,
-        gutter: 0em,
-        none,
-        cell(
-          fill: background,
-          body(),
-        ),
-        block(fill: background, inset: 4pt, height: 100%, text(
-          fill: primary,
-          logo,
-        )),
+        columns: (auto,) * items.len(),
+        column-gutter: 0.7em,
+        align: horizon,
+        ..items,
       ),
     )
+    place(top + left, block(width: 100%, fill: background, inset: 0pt, nav))
+    if logo != none {
+      place(top + right, inset: (x: 1em, y: 0.5em), text(size: 1em, logo))
+    }
   }
 )
 
-
-
 #let dewfall-header(self) = {
-  let filled = self.store.header.style.ends-with("-filled")
-  if self.store.header.style.starts-with("dots") {
+  let style = self.store.header.style
+  let filled = style.ends-with("-filled")
+  if style.starts-with("dots") {
     place(top + center, block(
       height: self.store.header.height,
       width: 100%,
       inset: 0pt,
-      fill: if filled { self.colors.primary } else { none },
+      fill: if filled { dew-gradient(self, angle: 90deg) } else { none },
       components.mini-slides(
         self: self,
         fill: if filled { self.colors.neutral-lightest } else { self.colors.primary },
@@ -134,14 +220,14 @@
         inline: self.store.header.at("inline", default: false),
       ),
     ))
-  } else if self.store.header.style.starts-with("list") {
-    place(top + center, simple-navigation(
+  } else if style.starts-with("list") {
+    simple-navigation(
       self: self,
-      background: if filled { self.colors.primary } else { none },
+      background: if filled { dew-gradient(self, angle: 90deg) } else { none },
       primary: if filled { self.colors.neutral-lightest } else { self.colors.primary },
-      secondary: if filled { self.colors.neutral-lightest.darken(25%) } else { self.colors.neutral-darkest },
-    ))
-  } else if self.store.header.style == "simple" {
+      secondary: if filled { soft(self.colors.neutral-lightest, 75%) } else { self.colors.neutral-dark },
+    )
+  } else if style == "simple" {
     place(top + left, block(
       height: self.store.header.height,
       width: 100%,
@@ -156,40 +242,40 @@
           ),
           fill: self.colors.neutral-darkest,
           weight: "bold",
-          size: 20pt,
+          size: 1em,
         )
         v(1fr)
       },
     ))
   } else {
-    utils.call-or-display(self, self.store.header.style)
+    utils.call-or-display(self, style)
   }
 }
 
 #let dewfall-footer(self) = {
-  set text(size: 0.8em)
+  set text(size: 0.72em)
   place(bottom + center, block(height: self.store.footer.height + 0.5em, width: 100%, inset: 0pt, [
     #if self.store.footer.show-progress {
-      components.progress-bar(self.colors.primary, self.colors.primary.lighten(60%))
+      pad(x: self.store.header.x, bottom: 0.5em, progress-bar(self))
     }
     #grid(
       columns: (1fr, 1fr, 1fr),
-      inset: (x: 1em, y: 0.8em),
+      inset: (x: self.store.header.x, y: 0.6em),
       align: (left, center, right),
-      text(fill: self.colors.neutral-darkest, utils.call-or-display(
+      text(fill: self.colors.neutral-dark, utils.call-or-display(
         self,
         self.store.footer.left,
       )),
-      text(fill: self.colors.neutral-darkest, utils.call-or-display(
+      text(fill: self.colors.neutral-dark, utils.call-or-display(
         self,
         self.store.footer.mid,
       )),
-      text(fill: self.colors.neutral-darkest, utils.call-or-display(
-        self,
-        self.store.footer.right,
-      )),
+      text(
+        fill: self.colors.primary,
+        weight: "medium",
+        utils.call-or-display(self, self.store.footer.right),
+      ),
     )
-
   ]))
 }
 
@@ -259,7 +345,7 @@
 ///
 /// - config (dictionary): The configuration of the slide. You can use `config-xxx` to set the configuration of the slide. For more several configurations, you can use `utils.merge-dicts` to merge them.
 ///
-/// - extra (string, none): The extra information you want to display on the title slide.
+/// - extra (content, none): The extra information you want to display on the title slide.
 #let title-slide(
   config: (:),
   extra: none,
@@ -272,62 +358,76 @@
     config,
   )
   let info = self.info + args.named()
+  let style = self.store.title.style
   let body = {
+    dew-drops(self)
     set text(fill: self.colors.neutral-darkest)
     set align(center + horizon)
     block(
       width: self.store.title.width,
-      inset: 3em,
+      inset: 0pt,
       {
-        // Title & subtitle
+        if info.logo != none {
+          block(inset: (bottom: 1.2em), text(size: 1.6em, info.logo))
+        }
         framed-text(
-          style: self.store.title.style,
+          style: style,
           radius: self.store.title.radius,
           inset: self.store.title.inset,
           self,
-          text(size: 1.3em, weight: "bold", info.title)
-            + (
-              if info.subtitle != none {
-                parbreak()
-                text(size: 0.9em, info.subtitle)
-              }
-            ),
+          {
+            text(size: 1.9em, weight: "bold", info.title)
+            if style != "simple" {
+              dew-rule(
+                self,
+                width: 35%,
+                color: if style == "filled" {
+                  soft(self.colors.neutral-lightest, 70%)
+                },
+              )
+            }
+            if info.subtitle != none {
+              v(0.4em)
+              text(
+                size: 1em,
+                fill: if style == "filled" {
+                  soft(self.colors.neutral-lightest, 90%)
+                } else {
+                  self.colors.neutral-dark
+                },
+                info.subtitle,
+              )
+            }
+          },
         )
-        set text(size: .8em)
+        v(1.4em)
         if info.author != none {
-          block(spacing: 1em, info.author)
+          block(spacing: 1em, text(size: 0.95em, weight: "medium", info.author))
         }
-        // Institution & contact
-        v(1em)
-        {
-          set text(size: .8em)
-          if info.institution != none {
-            block(spacing: 1em, info.institution)
-          }
-          if info.contact != none {
-            block(spacing: 1em, info.contact)
-          }
+        set text(size: 0.8em, fill: self.colors.neutral-dark)
+        v(0.5em)
+        if info.institution != none {
+          block(spacing: 0.8em, info.institution)
         }
-        // Date
-        v(1em)
+        if info.contact != none {
+          block(spacing: 0.8em, info.contact)
+        }
+        v(0.8em)
         if info.date != none {
-          block(spacing: 1em, if self.store.title.datetime-format != none {
+          block(spacing: 0.8em, if self.store.title.datetime-format != none {
             info.date.display(self.store.title.datetime-format)
           } else {
             utils.display-info-date(self)
           })
         }
-        // extras
-        set text(size: .8em)
         if extra != none {
-          block(spacing: 1em, extra)
+          block(spacing: 0.8em, extra)
         }
       },
     )
   }
   touying-slide(self: self, body)
 })
-
 
 /// Outline slide for the presentation.
 ///
@@ -357,28 +457,38 @@
       numbering: none,
     )))
       + components.adaptive-columns(
-        start: text(
-          1.2em,
-          fill: self.colors.primary,
-          weight: "bold",
-          utils.call-or-display(self, title),
-        ),
+        start: {
+          text(
+            1.4em,
+            fill: self.colors.neutral-darkest,
+            weight: "bold",
+            utils.call-or-display(self, title),
+          )
+          v(0.4em)
+          dew-rule(self, width: 30%)
+        },
         text(
           fill: self.colors.neutral-darkest,
-          outline(title: none, indent: 1em, depth: self.store.outline-depth, ..args),
+          outline(
+            title: none,
+            indent: 1em,
+            depth: if self.store.outline-depth == auto {
+              self.slide-level
+            } else {
+              self.store.outline-depth
+            },
+            ..args,
+          ),
         ),
       ),
   )
 })
-
 
 /// New section slide for the presentation. You can update it by updating the `new-section-slide-fn` argument for `config-common` function.
 ///
 /// Example: `config-common(new-section-slide-fn: new-section-slide.with(numbered: false))`
 ///
 /// - config (dictionary): The configuration of the slide. You can use `config-xxx` to set the configuration of the slide. For more several configurations, you can use `utils.merge-dicts` to merge them.
-///
-/// - title (string): The title of the slide. Default is `utils.i18n-outline-title`.
 ///
 /// - body (array): The contents of the slide.
 #let new-section-slide(
@@ -394,7 +504,7 @@
     panic("New section style must be either 'simple', 'ruled', 'filled', 'outline' or a function")
   }
   let outlined = style == "outline"
-  let ruled = style == "ruled"
+  let filled = style == "filled"
 
   self = utils.merge-dicts(
     self,
@@ -406,12 +516,16 @@
   let setting(title, args, outline, body) = {
     if outline {
       components.adaptive-columns(
-        start: text(
-          1.2em,
-          fill: self.colors.primary,
-          weight: "bold",
-          utils.call-or-display(self, title),
-        ),
+        start: {
+          text(
+            1.4em,
+            fill: self.colors.neutral-darkest,
+            weight: "bold",
+            utils.call-or-display(self, title),
+          )
+          v(0.4em)
+          dew-rule(self, width: 30%)
+        },
         text(
           fill: self.colors.neutral-darkest,
           components.progressive-outline(
@@ -435,7 +549,6 @@
       if custom {
         utils.call-or-display(self, style)
       } else if not outlined {
-        let style = if ruled { "simple" } else { style }
         align(
           horizon + center,
           framed-text(
@@ -444,19 +557,25 @@
             inset: self.store.new-section.inset,
             radius: self.store.new-section.radius,
             self,
-            text(size: 1.3em, text(
-              weight: "bold",
-              utils.display-current-heading(level: 1, numbered: self.store.new-section.numbered),
-            ))
-              + (
-                if ruled {
-                  components.progress-bar(
-                    height: self.store.new-section.height,
-                    self.colors.primary,
-                    self.colors.primary.lighten(60%),
-                  )
-                }
-              ),
+            {
+              text(
+                size: 1.8em,
+                weight: "bold",
+                utils.display-current-heading(
+                  level: 1,
+                  numbered: self.store.new-section.numbered,
+                ),
+              )
+              if style != "simple" {
+                dew-rule(
+                  self,
+                  width: 40%,
+                  color: if filled {
+                    soft(self.colors.neutral-lightest, 70%)
+                  },
+                )
+              }
+            },
           ),
         )
       }
@@ -464,7 +583,6 @@
       + body,
   )
 })
-
 
 /// Focus on some content.
 ///
@@ -482,13 +600,17 @@
   touying-slide(
     self: self,
     config: config,
-    setting: it => align(
-      horizon + center,
-      text(fill: self.colors.neutral-lightest, size: 1.5em, it),
-    ),
+    setting: it => {
+      dew-drops(self, color: self.colors.neutral-lightest)
+      align(
+        horizon + center,
+        text(fill: self.colors.neutral-lightest, size: 1.6em, weight: "medium", it),
+      )
+    },
     body,
   )
 })
+
 /// Speaker-note panel for this theme. Only styling; `touying-notes` does the layout.
 #let notes(self: none, ..args) = touying-notes(
   self: self,
@@ -501,60 +623,273 @@
   ..args,
 )
 
+// ---------------------------------------------------------------------------
+// Components
+//
+// Ready-made building blocks for slide content. They read the theme colors
+// from the `_dew-colors` state (which `dewfall-theme` keeps up to date), so
+// they follow custom and dark palettes — and still work, with the default
+// palette, outside the theme.
+// ---------------------------------------------------------------------------
 
+/// A callout box with a colored bar, a soft tint and an optional title.
+///
+/// Example: `#dew-callout(kind: "tip", title: [Remember])[Content]`
+///
+/// - kind (str): One of `"note"`, `"tip"`, `"warning"`, `"danger"`. `note`
+///   uses the theme's primary color, `tip` its accent color; `warning` and
+///   `danger` are fixed amber/red.
+///
+/// - title (content, none): An optional bold title above the body.
+#let dew-callout(kind: "note", title: none, body) = context {
+  let c = _dew-colors.get()
+  let base = _callout-colors(c).at(kind, default: none)
+  if base == none {
+    panic(
+      "Unknown callout kind \"" + kind + "\", expected one of note, tip, warning, danger",
+    )
+  }
+  block(
+    width: 100%,
+    above: 0.4em,
+    below: 0.4em,
+    radius: 0.6em,
+    fill: soft(base, 10%),
+    clip: true,
+    inset: 0pt,
+  )[
+    #place(top + left, rect(width: 0.3em, height: 100%, fill: base))
+    #pad(x: 1.1em, y: 0.8em)[
+      #if title != none [
+        #text(weight: "bold", fill: base)[#title]
+        #v(-0.4em)
+      ]
+      #body
+    ]
+  ]
+}
 
+/// A rounded card with a subtle border, an optional title and a gradient rule
+/// beneath it. Lay several out side by side with `dew-columns`.
+///
+/// Example: `#dew-card(title: [Pros])[Content]`
+///
+/// - title (content, none): An optional bold title above the body.
+#let dew-card(title: none, body) = context {
+  let c = _dew-colors.get()
+  block(
+    width: 100%,
+    above: 0.4em,
+    below: 0.4em,
+    radius: 0.7em,
+    fill: soft(c.neutral-dark, 6%),
+    stroke: 0.75pt + soft(c.neutral-dark, 30%),
+    inset: (x: 1.1em, y: 0.7em),
+  )[
+    #if title != none [
+      // The rule goes into a stack: a standalone rect would reserve a full
+      // font line box (leading), which reads as a huge gap.
+      #stack(
+        spacing: 0.6em,
+        text(weight: "bold", fill: c.neutral-darkest)[#title],
+        rect(
+          width: 2.5em,
+          height: 2.5pt,
+          radius: 999pt,
+          fill: gradient.linear(c.primary, c.accent, angle: 90deg),
+        ),
+      )
+    ]
+    #v(-0.4em)
+    #body
+  ]
+}
+
+/// A key-point box with a gradient border — for the takeaway you do not want
+/// the audience to miss.
+///
+/// Example: `#dew-keypoint(title: [Takeaway])[Content]`
+///
+/// - title (content, none): An optional bold title in the primary color.
+#let dew-keypoint(title: none, body) = context {
+  let c = _dew-colors.get()
+  block(
+    width: 100%,
+    above: 0.4em,
+    below: 0.4em,
+    radius: 0.7em,
+    fill: soft(c.primary, 4%),
+    stroke: 1.25pt + gradient.linear(c.primary, c.accent, angle: 120deg),
+    inset: (x: 1.1em, y: 0.9em),
+  )[
+    #if title != none [
+      #text(weight: "bold", fill: c.primary)[#title]
+      #v(0.35em)
+    ]
+    #body
+  ]
+}
+
+/// A quote with a gradient bar and an optional right-aligned author.
+///
+/// Example: `#dew-quote(author: [Someone])[Content]`
+///
+/// - author (content, none): An optional attribution line.
+#let dew-quote(author: none, body) = context {
+  let c = _dew-colors.get()
+  block(
+    width: 100%,
+    above: 0.5em,
+    below: 0.5em,
+    clip: true,
+    inset: 0pt,
+  )[
+    #place(
+      top + left,
+      rect(
+        width: 0.2em,
+        height: 100%,
+        fill: gradient.linear(c.primary, c.accent, angle: 180deg),
+      ),
+    )
+    #pad(x: 1em, y: 0.1em)[
+      #text(style: "italic", size: 1.05em)[#body]
+      #if author != none [
+        #v(0.4em)
+        #align(right)[
+          #text(size: 0.9em, fill: c.neutral-dark)[— #author]
+        ]
+      ]
+    ]
+  ]
+}
+
+/// A small inline pill for tags or labels. Works inside text and headings.
+///
+/// Example: `#dew-badge[New]`
+#let dew-badge(body) = context {
+  let c = _dew-colors.get()
+  box(
+    radius: 999pt,
+    fill: soft(c.primary, 14%),
+    inset: (x: 0.5em, y: 0.18em),
+  )[
+    #text(
+      size: 0.72em,
+      weight: "bold",
+      fill: c.primary,
+      tracking: 0.4pt,
+    )[#body]
+  ]
+}
+
+/// A centered gradient divider with breathing room above and below.
+///
+/// Example: `#dew-divider()`
+///
+/// - width (length, ratio): The width of the rule.
+#let dew-divider(width: 35%) = context {
+  let c = _dew-colors.get()
+  block(width: 100%, inset: (y: 0.6em))[
+    #align(center)[
+      #rect(
+        width: width,
+        height: 2.5pt,
+        radius: 999pt,
+        fill: gradient.linear(c.primary, c.accent, angle: 90deg),
+      )
+    ]
+  ]
+}
+
+/// Split content into `count` equal columns with a gutter — handy for laying
+/// cards or callouts out side by side.
+///
+/// Example: `#dew-columns(2)[#dew-card[..]][#dew-card[..]]`
+///
+/// - count (int): The number of columns. Can also be given as the first
+///   positional argument: `#dew-columns(2)[..][..]`.
+#let dew-columns(count: 2, ..children) = {
+  let kids = children.pos()
+  if kids.len() > 0 and type(kids.first()) == int {
+    count = kids.first()
+    kids = kids.slice(1)
+  }
+  grid(
+    columns: (1fr,) * count,
+    gutter: 1.2em,
+    ..kids,
+  )
+}
 
 /// Touying dewfall theme.
 ///
 /// Example:
 ///
 /// ```typst
-/// #show: dewfall-theme.with(aspect-ratio: "16-9", config-colors(primary: blue))
+/// #show: dewfall-theme.with(aspect-ratio: "16-9", colors: (primary: teal))
 /// ```
 ///
 /// The default colors:
 ///
 /// ```typ
 /// config-colors(
-///   neutral-darkest: rgb("#000000"),
-///   neutral-dark: rgb("#202020"),
-///   neutral-light: rgb("#f3f3f3"),
-///   neutral-lightest: rgb("#ffffff"),
-///   primary: rgb("#0c4842"),
+///   primary: rgb("#0E7490"),
+///   accent: rgb("#06B6D4"),
+///   neutral-darkest: rgb("#0F172A"),
+///   neutral-dark: rgb("#475569"),
+///   neutral-light: rgb("#F1F5F9"),
+///   neutral-lightest: rgb("#FFFFFF"),
 /// )
 /// ```
 ///
 /// - aspect-ratio (string): The aspect ratio of the slides. Default is `16-9`.
 ///
-/// - navigation (string): The navigation of the slides. You can choose from `"sidebar"`, `"mini-slides"`, and `none`. Default is `"sidebar"`.
+/// - font (str, array): The font (stack) of the slides. Default is `("Adwaita Sans", "Noto Sans", "DejaVu Sans")`.
 ///
-/// - sidebar (dictionary): The configuration of the sidebar. You can set the width, filled, numbered, indent, and short-heading of the sidebar. Default is `(width: 10em, filled: false, numbered: false, indent: .5em, short-heading: true)`.
-///   - width (string): The width of the sidebar.
-///   - filled (boolean): Whether the outline in the sidebar is filled.
-///   - numbered (boolean): Whether the outline in the sidebar is numbered.
-///   - indent (length): The indent of the outline in the sidebar.
-///   - short-heading (boolean): Whether the outline in the sidebar is short.
+/// - title-page (dictionary): The configuration of the title slide. Default is `(datetime-format: "[weekday], [day]. [month repr:long] [year]", style: "filled", radius: 0.6em, width: 80%, inset: 1.2em)`.
+///   - style (string): One of `"simple"` (plain), `"ruled"` (with a gradient
+///     rule) or `"filled"` (gradient box).
+///   - radius (length): The radius of the filled title box.
+///   - width (ratio): The width of the title block.
+///   - inset (length): The inset of the filled title box.
+///   - datetime-format (str, none): The format of the date. Default is `"[weekday], [day]. [month repr:long] [year]"`.
 ///
-/// - mini-slides (dictionary): The configuration of the mini-slides. You can set the height, x, display-section, display-subsection, and short-heading of the mini-slides. Default is `(height: 4em, x: 2em, display-section: false, display-subsection: true, linebreaks: true, short-heading: true)`.
-///   - height (length): The height of the mini-slides.
-///   - x (length): The x position of the mini-slides.
-///   - display-section (boolean): Whether the slides of sections are displayed in the mini-slides.
-///   - display-subsection (boolean): Whether the slides of subsections are displayed in the mini-slides.
-///   - linebreaks (boolean): Whether line breaks are in between links for sections and subsections in the mini-slides.
-///   - short-heading (boolean): Whether the mini-slides are short. Default is `true`.
-///   - inline (boolean): Whether the mini-slides are displayed right after the section or subsection link, or on a new line. Default is `false`.
+/// - header (dictionary): The configuration of the header. Default is `(style: "dots", height: 2em, margin: 1em, x: 2em, display-section: false, display-subsection: true, linebreaks: false, short-heading: true, inline: false)`.
+///   - style (string): One of `"dots"`, `"list"`, `"simple"`, a function, or any of those with the `-filled` suffix.
+///   - height (length): The height of the header.
+///   - margin (length): The margin below the header.
+///   - x (length): The horizontal margin of header and footer content.
+///   - display-section (boolean): Whether sections are displayed in the mini-slides.
+///   - display-subsection (boolean): Whether subsections are displayed in the mini-slides.
+///   - linebreaks (boolean): Whether line breaks are in between links in the mini-slides.
+///   - short-heading (boolean): Whether the mini-slides use short headings.
+///   - inline (boolean): Whether the mini-slides are displayed inline.
 ///
-/// - footer (content, function): The footer of the slides. Default is `none`.
+/// - footer (dictionary): The configuration of the footer. Default is `(height: 2em, margin: 0.5em, left: self => self.info.title, mid: self => utils.display-info-date(self), right: page counter, show-progress: true)`.
+///   - left/mid/right (content, function): The three cells of the footer.
+///   - show-progress (boolean): Whether the gradient progress bar is shown.
 ///
-/// - footer-right (content, function): The right part of the footer. Default is `context utils.slide-counter.display() + " / " + utils.last-slide-number`.
+/// - new-section (dictionary): The configuration of the new-section slides. Default is `(style: auto, width: auto, height: 4pt, inset: 2em, radius: 1em, numbered: true, header: false, footer: false)`.
+///   - style (string): One of `"simple"` (plain), `"ruled"` (with a gradient
+///     rule), `"filled"` (gradient box), `"outline"` (progressive outline), `none` or a function. Defaults to the title-page style.
+///   - numbered (boolean): Whether the section heading is numbered.
+///   - header/footer (boolean): Whether header and footer are shown.
 ///
-/// - primary (color): The primary color of the slides. Default is `rgb("#0c4842")`.
+/// - outline-depth (int): The depth of the outline slide. Default is `self.slide-level`.
 ///
-/// - alpha (fraction, float): The alpha of transparency. Default is `60%`.
+/// - alpha (fraction, float): The alpha of transparency for progressive outlines and mini-slides. Default is `60%`.
 ///
-/// - subslide-preamble (content, function): The preamble of the subslide. Default is `self => block(text(1.2em, weight: "bold", fill: self.colors.primary, utils.display-current-heading(depth: self.slide-level)))`.
+/// - colors (dictionary): The colors of the theme, see above.
+///
+/// - subslide-preamble (content, function): The preamble of the subslide. Default is a small gradient bar next to the current heading.
+///
+/// The theme also provides content components — `dew-callout`, `dew-card`,
+/// `dew-keypoint`, `dew-quote`, `dew-badge`, `dew-divider` and
+/// `dew-columns` — which follow the theme (and dark) palette automatically.
 #let dewfall-theme(
   aspect-ratio: "16-9",
+  font: default-font,
   title-page: (),
   header: (),
   footer: (),
@@ -562,11 +897,21 @@
   outline-depth: auto,
   alpha: 60%,
   subslide-preamble: self => block(
-    text(
-      1.2em,
-      weight: "bold",
-      fill: self.colors.primary,
-      utils.display-current-heading(depth: self.slide-level, style: auto),
+    inset: (bottom: 0.5em),
+    grid(
+      columns: (auto, 1fr),
+      column-gutter: 0.5em,
+      align(horizon, rect(
+        width: 0.16em,
+        height: 0.8em,
+        radius: 999pt,
+        fill: self.colors.primary,
+      )),
+      text(
+        1.15em,
+        weight: "bold",
+        utils.display-current-heading(depth: self.slide-level, style: auto),
+      ),
     ),
   ),
   colors: (),
@@ -577,9 +922,9 @@
     (
       datetime-format: "[weekday], [day]. [month repr:long] [year]",
       style: "filled",
-      radius: 1em,
+      radius: 0.6em,
       width: 80%,
-      inset: 1em,
+      inset: 1.2em,
     ),
     title-page,
   )
@@ -603,7 +948,7 @@
       margin: 0.5em,
       left: self => self.info.title,
       mid: self => utils.display-info-date(self),
-      right: self => self.info.author,
+      right: context utils.slide-counter.display() + " / " + utils.last-slide-number,
       show-progress: true,
     ),
     footer,
@@ -621,16 +966,7 @@
     ),
     new-section,
   )
-  colors = utils.merge-dicts(
-    (
-      primary: rgb("#3558AA"),
-      neutral-darkest: rgb("#000000"),
-      neutral-dark: rgb("#202020"),
-      neutral-light: rgb("#03f3f3"),
-      neutral-lightest: rgb("#ffffff"),
-    ),
-    colors,
-  )
+  colors = utils.merge-dicts(default-colors, colors)
 
   if not ("simple", "ruled", "filled").contains(title-page.style) {
     panic("Title page style must be either 'simple', 'ruled' or 'filled'")
@@ -639,11 +975,7 @@
     new-section.style = title-page.style
   }
 
-  if outline-depth == auto {
-    outline-depth = self.slide-level
-  }
-
-  set text(size: 20pt)
+  set text(font: font, size: 20pt)
   set par(justify: true)
 
   show: touying-slides.with(
@@ -660,7 +992,23 @@
     ),
     config-methods(
       init: (self: none, body) => {
-        show heading: set text(self.colors.primary)
+        // Publish the palette for the components (they cannot see `self`).
+        _dew-colors.update(self.colors)
+
+        show heading: set text(fill: self.colors.neutral-darkest)
+
+        // Code blocks become soft rounded panels, inline code picks up the
+        // primary color.
+        show raw.where(block: true): it => block(
+          width: 100%,
+          above: 0.4em,
+          below: 0.4em,
+          radius: 0.5em,
+          fill: soft(self.colors.neutral-dark, 6%),
+          inset: (x: 0.9em, y: 0.7em),
+          it,
+        )
+        show raw.where(block: false): set text(fill: self.colors.primary)
 
         body
       },
@@ -684,3 +1032,4 @@
 
   body
 }
+
