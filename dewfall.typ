@@ -2,7 +2,7 @@
 //
 // A redesign of the original dewfall theme (itself inspired by Dewdrop,
 // https://github.com/touying-typ/touying/blob/main/themes/dewdrop.typ),
-// rebuilt for Touying 0.8: gradient accents, soft dew-drop decorations,
+// rebuilt for Touying 0.8: solid color accents, soft dew-drop decorations,
 // a modern type scale and a coherent light/dark palette.
 
 #import "@preview/touying:0.8.1": *
@@ -198,22 +198,19 @@
   danger: c.danger,
 )
 
-/// The signature dewfall gradient, used for rules, bars and fills.
-#let dew-gradient(self, angle: 120deg) = gradient.linear(
-  self.colors.primary,
-  self.colors.accent,
-  angle: angle,
-)
+/// The theme's signature solid fill (the primary color), used for rules,
+/// bars and filled surfaces.
+#let dew-fill(self) = self.colors.primary
 
-/// A thin rounded rule filled with the theme gradient (or `color`).
+/// A thin rounded rule filled with the theme color (or `color`).
 #let dew-rule(self, width: 100%, height: 3pt, color: none) = rect(
   width: width,
   height: height,
   radius: 999pt,
-  fill: if color == none { dew-gradient(self, angle: 90deg) } else { color },
+  fill: if color == none { dew-fill(self) } else { color },
 )
 
-/// The slide title line: a small gradient bar next to bold text. Shown at
+/// The slide title line: a small primary bar next to bold text. Shown at
 /// the top of every slide by the default `subslide-preamble`, and reused by
 /// the outline slides so that every slide title looks the same. The ink
 /// fill is explicit: outline slides do not pass through `slide()`, which is
@@ -227,11 +224,7 @@
       width: 0.18em,
       height: 0.9em,
       radius: 999pt,
-      fill: gradient.linear(
-        self.colors.primary,
-        self.colors.accent,
-        angle: 180deg,
-      ),
+      fill: self.colors.primary,
     )),
     text(1.2em, weight: "bold", fill: self.colors.neutral-darkest, title),
   ),
@@ -247,7 +240,7 @@
     circle(
       radius: 150pt,
       fill: gradient.radial(
-        soft(main, 30%),
+        soft(main, 20%),
         soft(main, 0%),
         center: (35%, 30%),
         radius: 80%,
@@ -261,7 +254,7 @@
     circle(
       radius: 90pt,
       fill: gradient.radial(
-        soft(main, 18%),
+        soft(main, 12%),
         soft(main, 0%),
         center: (35%, 30%),
         radius: 80%,
@@ -270,7 +263,7 @@
   )
 }
 
-/// Rounded progress bar with a gradient fill over a soft track.
+/// Rounded progress bar with a solid fill over a soft track.
 #let progress-bar(self, height: 3pt) = utils.touying-progress(ratio => block(
   width: 100%,
   height: height,
@@ -280,7 +273,7 @@
   rect(
     width: ratio * 100%,
     height: 100%,
-    fill: dew-gradient(self, angle: 90deg),
+    fill: dew-fill(self),
   ),
 ))
 
@@ -293,12 +286,12 @@
   breakable: false,
 )
 
-/// Paints `body` in a gradient box ("filled") or passes it through ("ruled",
+/// Paints `body` in a solid box ("filled") or passes it through ("ruled",
 /// "simple"). The rule under a title is added by the callers.
 #let framed-text(self, body, width: auto, radius: 1em, inset: 1em, style: "filled") = {
   if style == "filled" {
     block(
-      fill: dew-gradient(self, angle: 135deg),
+      fill: dew-fill(self),
       width: width,
       radius: radius,
       inset: inset,
@@ -385,7 +378,7 @@
       height: self.store.header.height,
       width: 100%,
       inset: 0pt,
-      fill: if filled { dew-gradient(self, angle: 90deg) } else { none },
+      fill: if filled { dew-fill(self) } else { none },
       components.mini-slides(
         self: self,
         fill: if filled { self.colors.neutral-lightest } else { self.colors.primary },
@@ -406,7 +399,7 @@
   } else if style.starts-with("list") {
     simple-navigation(
       self: self,
-      background: if filled { dew-gradient(self, angle: 90deg) } else { none },
+      background: if filled { dew-fill(self) } else { none },
       primary: if filled { self.colors.neutral-lightest } else { self.colors.primary },
       secondary: if filled { soft(self.colors.neutral-lightest, 75%) } else { self.colors.neutral-dark },
     )
@@ -837,7 +830,7 @@
   ]
 }
 
-/// A rounded card with a subtle border, an optional title and a gradient rule
+/// A rounded card with a subtle border, an optional title and an accent rule
 /// beneath it. Lay several out side by side with `dew-columns`.
 ///
 /// Example: `#dew-card(title: [Pros])[Content]`
@@ -864,7 +857,7 @@
           width: 2.5em,
           height: 2.5pt,
           radius: 999pt,
-          fill: gradient.linear(c.primary, c.accent, angle: 90deg),
+          fill: c.primary,
         ),
       )
       #v(-0.4em)
@@ -873,8 +866,8 @@
   ]
 }
 
-/// A key-point box with a gradient border — for the takeaway you do not want
-/// the audience to miss.
+/// A key-point box with a bold primary border — for the takeaway you do not
+/// want the audience to miss.
 ///
 /// Example: `#dew-keypoint(title: [Takeaway])[Content]`
 ///
@@ -898,7 +891,7 @@
   ]
 }
 
-/// A quote with a gradient bar and an optional right-aligned author.
+/// A quote with an accent bar and an optional right-aligned author.
 ///
 /// Example: `#dew-quote(author: [Someone])[Content]`
 ///
@@ -917,7 +910,7 @@
       rect(
         width: 0.2em,
         height: 100%,
-        fill: gradient.linear(c.primary, c.accent, angle: 180deg),
+        fill: c.primary,
       ),
     )
     #pad(x: 1em, y: 0.1em)[
@@ -962,7 +955,7 @@
   ]
 }
 
-/// A centered gradient divider with breathing room above and below.
+/// A centered accent divider with breathing room above and below.
 ///
 /// Example: `#dew-divider()`
 ///
@@ -975,7 +968,7 @@
         width: width,
         height: 2.5pt,
         radius: 999pt,
-        fill: gradient.linear(c.primary, c.accent, angle: 90deg),
+        fill: c.primary,
       )
     ]
   ]
@@ -1036,8 +1029,8 @@
 /// - font (str, array): The font (stack) of the slides. Default is `("Adwaita Sans", "Noto Sans", "DejaVu Sans")`.
 ///
 /// - title-page (dictionary): The configuration of the title slide. Default is `(datetime-format: "[weekday], [day]. [month repr:long] [year]", style: "filled", radius: 0.6em, width: 80%, inset: 1.2em)`.
-///   - style (string): One of `"simple"` (plain), `"ruled"` (with a gradient
-///     rule) or `"filled"` (gradient box).
+///   - style (string): One of `"simple"` (plain), `"ruled"` (with an accent
+///     rule) or `"filled"` (solid box).
 ///   - radius (length): The radius of the filled title box.
 ///   - width (ratio): The width of the title block.
 ///   - inset (length): The inset of the filled title box.
@@ -1056,11 +1049,11 @@
 ///
 /// - footer (dictionary): The configuration of the footer. Default is `(height: 2em, margin: 0.5em, left: self => self.info.title, mid: self => utils.display-info-date(self), right: page counter, show-progress: true)`.
 ///   - left/mid/right (content, function): The three cells of the footer.
-///   - show-progress (boolean): Whether the gradient progress bar is shown.
+///   - show-progress (boolean): Whether the progress bar is shown.
 ///
 /// - new-section (dictionary): The configuration of the new-section slides. Default is `(style: auto, width: auto, height: 4pt, inset: 2em, radius: 1em, numbered: true, header: false, footer: false)`.
-///   - style (string): One of `"simple"` (plain), `"ruled"` (with a gradient
-///     rule), `"filled"` (gradient box), `"outline"` (progressive outline), `none` or a function. Defaults to the title-page style.
+///   - style (string): One of `"simple"` (plain), `"ruled"` (with an accent
+///     rule), `"filled"` (solid box), `"outline"` (progressive outline), `none` or a function. Defaults to the title-page style.
 ///   - numbered (boolean): Whether the section heading is numbered.
 ///   - header/footer (boolean): Whether header and footer are shown.
 ///
@@ -1074,7 +1067,7 @@
 ///   `dew-palettes.ember.dark`); `example.typ` selects one via the
 ///   `palette` input.
 ///
-/// - subslide-preamble (content, function): The preamble of the subslide. Default is `dew-slide-title` — a small gradient bar next to the current heading — which the outline slides reuse for their titles.
+/// - subslide-preamble (content, function): The preamble of the subslide. Default is `dew-slide-title` — a small primary bar next to the current heading — which the outline slides reuse for their titles.
 ///
 /// The theme also provides content components — `dew-callout`, `dew-card`,
 /// `dew-keypoint`, `dew-quote`, `dew-badge`, `dew-divider` and

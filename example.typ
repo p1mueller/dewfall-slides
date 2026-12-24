@@ -12,7 +12,7 @@
 
 // Palette via `--input palette=<name>`; the names come from `dew-palettes`
 // (dewfall.typ): dewfall | ember | sakura | noir | fog.
-#let palette = sys.inputs.at("palette", default: "fog")
+#let palette = sys.inputs.at("palette", default: "dewfall")
 #let palette-entry = dew-palettes.at(palette, default: none)
 #if palette-entry == none {
   panic(
