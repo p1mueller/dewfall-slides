@@ -35,6 +35,152 @@
   neutral-lightest: rgb("#FFFFFF"),
 )
 
+/// Named color themes. Each entry maps a name to `light:` and `dark:`
+/// palettes that can be handed to `dewfall-theme`'s `colors:` argument:
+///
+/// ```typst
+/// #show: dewfall-theme.with(colors: dew-palettes.ember.dark)
+/// ```
+///
+/// `dewfall` is the built-in default (identical to `default-colors`). The
+/// semantic colors (`secondary`, `info`, `success`, `warning`, `danger`)
+/// follow each theme's brand hue family; the dark variants are brighter.
+#let dew-palettes = (
+  dewfall: (
+    light: default-colors,
+    dark: (
+      primary: rgb("#22D3EE"),
+      accent: rgb("#67E8F9"),
+      secondary: rgb("#A78BFA"),
+      info: rgb("#60A5FA"),
+      success: rgb("#4ADE80"),
+      warning: rgb("#FBBF24"),
+      danger: rgb("#F87171"),
+      neutral-lightest: rgb("#0F172A"),
+      neutral-light: rgb("#1E293B"),
+      neutral-dark: rgb("#CBD5E1"),
+      neutral-darkest: rgb("#F8FAFC"),
+    ),
+  ),
+  // Warm paper, burnt orange, stone neutrals.
+  ember: (
+    light: (
+      primary: rgb("#C2410C"),
+      accent: rgb("#F97316"),
+      secondary: rgb("#7C3AED"),
+      info: rgb("#0369A1"),
+      success: rgb("#15803D"),
+      warning: rgb("#A16207"),
+      danger: rgb("#B91C1C"),
+      neutral-darkest: rgb("#1C1917"),
+      neutral-dark: rgb("#57534E"),
+      neutral-light: rgb("#F5F5F4"),
+      neutral-lightest: rgb("#FFFBF5"),
+    ),
+    dark: (
+      primary: rgb("#FB923C"),
+      accent: rgb("#FDBA74"),
+      secondary: rgb("#A78BFA"),
+      info: rgb("#38BDF8"),
+      success: rgb("#4ADE80"),
+      warning: rgb("#FACC15"),
+      danger: rgb("#F87171"),
+      neutral-lightest: rgb("#1C1917"),
+      neutral-light: rgb("#292524"),
+      neutral-dark: rgb("#A8A29E"),
+      neutral-darkest: rgb("#FAFAF9"),
+    ),
+  ),
+  // Blossom pink on porcelain with plum ink.
+  sakura: (
+    light: (
+      primary: rgb("#DB2777"),
+      accent: rgb("#EC4899"),
+      secondary: rgb("#4F46E5"),
+      info: rgb("#0284C7"),
+      success: rgb("#15803D"),
+      warning: rgb("#CA8A04"),
+      danger: rgb("#991B1B"),
+      neutral-darkest: rgb("#332029"),
+      neutral-dark: rgb("#7A6670"),
+      neutral-light: rgb("#F8F1F4"),
+      neutral-lightest: rgb("#FFFFFF"),
+    ),
+    dark: (
+      primary: rgb("#F472B6"),
+      accent: rgb("#F9A8D4"),
+      secondary: rgb("#818CF8"),
+      info: rgb("#38BDF8"),
+      success: rgb("#4ADE80"),
+      warning: rgb("#FACC15"),
+      danger: rgb("#FCA5A5"),
+      neutral-lightest: rgb("#1E1218"),
+      neutral-light: rgb("#2C1E26"),
+      neutral-dark: rgb("#CBB8C0"),
+      neutral-darkest: rgb("#FDF7F9"),
+    ),
+  ),
+  // Gray mist: a mostly grayscale scheme with only faintly tinted
+  // semantic colors (dusty blue, sage, ochre, brick).
+  fog: (
+    light: (
+      primary: rgb("#56616B"),
+      accent: rgb("#8D979E"),
+      secondary: rgb("#7B7468"),
+      info: rgb("#6E87A0"),
+      success: rgb("#7D9474"),
+      warning: rgb("#A88F5E"),
+      danger: rgb("#A06E6E"),
+      neutral-darkest: rgb("#26292C"),
+      neutral-dark: rgb("#6C7378"),
+      neutral-light: rgb("#E9EAEB"),
+      neutral-lightest: rgb("#FDFDFD"),
+    ),
+    dark: (
+      primary: rgb("#AEB6BC"),
+      accent: rgb("#7E858B"),
+      secondary: rgb("#8F887B"),
+      info: rgb("#92A9BF"),
+      success: rgb("#97AE8E"),
+      warning: rgb("#C4A879"),
+      danger: rgb("#C29090"),
+      neutral-lightest: rgb("#1D1F21"),
+      neutral-light: rgb("#282B2E"),
+      neutral-dark: rgb("#9BA1A6"),
+      neutral-darkest: rgb("#E7E8E9"),
+    ),
+  ),
+  // Editorial monochrome: ink brand, one acid-lime spark.
+  noir: (
+    light: (
+      primary: rgb("#18181B"),
+      accent: rgb("#65A30D"),
+      secondary: rgb("#71717A"),
+      info: rgb("#0284C7"),
+      success: rgb("#15803D"),
+      warning: rgb("#CA8A04"),
+      danger: rgb("#B91C1C"),
+      neutral-darkest: rgb("#18181B"),
+      neutral-dark: rgb("#52525B"),
+      neutral-light: rgb("#F4F4F5"),
+      neutral-lightest: rgb("#FFFFFF"),
+    ),
+    dark: (
+      primary: rgb("#FAFAFA"),
+      accent: rgb("#A3E635"),
+      secondary: rgb("#A1A1AA"),
+      info: rgb("#38BDF8"),
+      success: rgb("#4ADE80"),
+      warning: rgb("#FACC15"),
+      danger: rgb("#F87171"),
+      neutral-lightest: rgb("#09090B"),
+      neutral-light: rgb("#27272A"),
+      neutral-dark: rgb("#A1A1AA"),
+      neutral-darkest: rgb("#F4F4F5"),
+    ),
+  ),
+)
+
 /// The theme's colors, published as a state so that the components below can
 /// read them from anywhere — component functions have no access to `self`.
 /// `dewfall-theme` refreshes it whenever a slide is set up.
@@ -676,7 +822,7 @@
     above: 0.4em,
     below: 0.4em,
     radius: 0.6em,
-    fill: soft(base, 10%),
+    fill: soft(base, 20%),
     clip: true,
     inset: 0pt,
   )[
@@ -736,12 +882,12 @@
 #let dew-keypoint(title: none, body) = context {
   let c = _dew-colors.get()
   block(
-    width: 100%,
+    width: auto,
     above: 0.4em,
     below: 0.4em,
     radius: 0.7em,
-    fill: soft(c.primary, 4%),
-    stroke: 1.25pt + gradient.linear(c.primary, c.accent, angle: 120deg),
+    fill: soft(c.primary, 20%),
+    stroke: 2.5pt + c.primary,
     inset: (x: 1.1em, y: 0.9em),
   )[
     #if title != none [
@@ -923,7 +1069,10 @@
 /// - alpha (fraction, float): The alpha of transparency for progressive outlines and mini-slides. Default is `60%`.
 ///
 /// - colors (dictionary): The colors of the theme, see above. Any subset
-///   may be given; missing keys fall back to `default-colors`.
+///   may be given; missing keys fall back to `default-colors`. Ready-made
+///   light/dark palettes live in `dew-palettes` (e.g.
+///   `dew-palettes.ember.dark`); `example.typ` selects one via the
+///   `palette` input.
 ///
 /// - subslide-preamble (content, function): The preamble of the subslide. Default is `dew-slide-title` — a small gradient bar next to the current heading — which the outline slides reuse for their titles.
 ///

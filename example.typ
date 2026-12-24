@@ -10,11 +10,22 @@
 // Dark mode via `typst compile example.typ --input dark=true`
 #let dark-theme = sys.inputs.at("dark", default: "false") == "true"
 
+// Palette via `--input palette=<name>`; the names come from `dew-palettes`
+// (dewfall.typ): dewfall | ember | sakura | noir | fog.
+#let palette = sys.inputs.at("palette", default: "fog")
+#let palette-entry = dew-palettes.at(palette, default: none)
+#if palette-entry == none {
+  panic(
+    "Unknown palette \"" + palette + "\", known palettes: " + dew-palettes.keys().join(", "),
+  )
+}
+#let theme = palette-entry.at(if dark-theme { "dark" } else { "light" })
+
 // Style variants via inputs (looped over by `compile-all.sh`); the defaults
 // reproduce the configuration this deck shipped with.
-#let title-style = sys.inputs.at("title-style", default: "filled")
+#let title-style = sys.inputs.at("title-style", default: "ruled")
 #let header-style = sys.inputs.at("header-style", default: "dots-filled")
-#let section-style = sys.inputs.at("section-style", default: "outline")
+#let section-style = sys.inputs.at("section-style", default: "ruled")
 
 // fletcher bindings for touying
 #let fletcher-diagram = touying-reduce.with(fletcher)
@@ -22,31 +33,6 @@
 // explicit bindings no longer needed we can just write `touying-(diagram|reduce)(cetz, {...})`
 //#let cetz-canvas = touying-reducer.with(reduce: cetz.canvas, cover: cetz.draw.hide.with(bounds: true))
 #let cetz-canvas = touying-reduce.with(cetz)
-
-#let theme = if dark-theme {
-  (
-    primary: rgb("#22D3EE"),
-    accent: rgb("#67E8F9"),
-    secondary: rgb("#A78BFA"),
-    info: rgb("#60A5FA"),
-    success: rgb("#4ADE80"),
-    warning: rgb("#FBBF24"),
-    danger: rgb("#F87171"),
-    neutral-lightest: rgb("#0F172A"),
-    neutral-light: rgb("#1E293B"),
-    neutral-dark: rgb("#CBD5E1"),
-    neutral-darkest: rgb("#F8FAFC"),
-  )
-} else {
-  (
-    primary: rgb("#0E7490"),
-    accent: rgb("#06B6D4"),
-    neutral-darkest: rgb("#0F172A"),
-    neutral-dark: rgb("#475569"),
-    neutral-light: rgb("#F1F5F9"),
-    neutral-lightest: rgb("#FFFFFF"),
-  )
-}
 
 #show: dewfall-theme.with(
   aspect-ratio: "16-9",
@@ -175,8 +161,8 @@ use #only("2-")[`#only` function] for not reserving space,
 
 #focus-slide([
   WAKE UP!!!
-  #circle("Hi", fill: red, radius: 2cm, stroke: theme.neutral-lightest + 3pt)
-  #rect(text([Test], fill: theme.neutral-lightest, weight: "extrabold"), fill: green, width: 30%, height: 20%)
+  #circle("Hi", fill: theme.danger, radius: 2cm, stroke: theme.neutral-lightest + 3pt)
+  #rect(text([Test], fill: theme.neutral-lightest, weight: "extrabold"), fill: theme.success, width: 30%, height: 20%)
 ])
 
 == Math Equation Animation
@@ -312,7 +298,7 @@ Fletcher Animation in Touying:
   #dew-callout(kind: "tip", title: [Tip])[
     Uses the accent color. Code: `self.store`.
   ]
-  #dew-callout(kind: "info")[
+  #dew-callout(kind: "info", title: [Info])[
     A title is optional.
   ]
 ][
@@ -341,13 +327,13 @@ Fletcher Animation in Touying:
 ]
 
 #dew-keypoint(title: [Takeaway])[
-  Gradient-bordered boxes mark the one thing to remember.
+  Bordered boxes mark the one thing to remember.
 ]
 
 == Quotes, dividers and code
 
 #dew-quote(author: [Grace Hopper])[
-  The most dangerous phrase in any language: "We've always done it this
+  Most dangerous phrase in any language: "We've always done it this
   way."
 ]
 
