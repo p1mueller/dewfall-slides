@@ -186,6 +186,14 @@
 /// `dewfall-theme` refreshes it whenever a slide is set up.
 #let _dew-colors = state("dewfall-colors", default-colors)
 
+/// Variadic `utils.merge-dicts` that tolerates `none` arguments (optional
+/// dict arguments use `none` as their sentinel: `()` is an empty array, the
+/// empty dict literal is `(:)`).
+#let _dew-merge(defaults, ..given) = utils.merge-dicts(
+  defaults,
+  ..given.pos().filter(d => d != none),
+)
+
 /// The color of each callout/badge `kind`. All of them come from the theme
 /// palette, so custom and dark palettes are respected.
 #let _callout-colors(c) = (
@@ -485,7 +493,7 @@
   composer: auto,
   ..bodies,
 ) = touying-slide-wrapper(self => {
-  let self = utils.merge-dicts(
+  let self = _dew-merge(
     self,
     config-page(
       header: dewfall-header,
@@ -527,7 +535,7 @@
   extra: none,
   ..args,
 ) = touying-slide-wrapper(self => {
-  self = utils.merge-dicts(
+  self = _dew-merge(
     self,
     config-common(freeze-slide-counter: true),
     config-page(margin: 0em),
@@ -616,7 +624,7 @@
   title: utils.i18n-outline-title,
   ..args,
 ) = touying-slide-wrapper(self => {
-  self = utils.merge-dicts(
+  self = _dew-merge(
     self,
     config-page(
       footer: dewfall-footer,
@@ -674,7 +682,7 @@
   let outlined = style == "outline"
   let filled = style == "filled"
 
-  self = utils.merge-dicts(
+  self = _dew-merge(
     self,
     config-page(
       header: if self.store.new-section.header { dewfall-header } else { none },
@@ -750,7 +758,7 @@
 ///
 /// - config (dictionary): The configuration of the slide. You can use `config-xxx` to set the configuration of the slide. For more several configurations, you can use `utils.merge-dicts` to merge them.
 #let focus-slide(config: (:), body) = touying-slide-wrapper(self => {
-  self = utils.merge-dicts(
+  self = _dew-merge(
     self,
     config,
     config-common(freeze-slide-counter: true),
@@ -1075,21 +1083,21 @@
 #let dewfall-theme(
   aspect-ratio: "16-9",
   font: default-font,
-  title-page: (),
-  header: (),
-  footer: (),
-  new-section: (),
+  title-page: none,
+  header: none,
+  footer: none,
+  new-section: none,
   outline-depth: auto,
   alpha: 60%,
   subslide-preamble: self => dew-slide-title(
     self,
     utils.display-current-heading(depth: self.slide-level, style: auto),
   ),
-  colors: (),
+  colors: none,
   ..args,
   body,
 ) = {
-  title-page = utils.merge-dicts(
+  title-page = _dew-merge(
     (
       datetime-format: "[weekday], [day]. [month repr:long] [year]",
       style: "filled",
@@ -1099,7 +1107,7 @@
     ),
     title-page,
   )
-  header = utils.merge-dicts(
+  header = _dew-merge(
     (
       style: "dots",
       height: 2em,
@@ -1113,7 +1121,7 @@
     ),
     header,
   )
-  footer = utils.merge-dicts(
+  footer = _dew-merge(
     (
       height: 2em,
       margin: 0.5em,
@@ -1124,7 +1132,7 @@
     ),
     footer,
   )
-  new-section = utils.merge-dicts(
+  new-section = _dew-merge(
     (
       style: auto,
       width: auto,
@@ -1137,7 +1145,7 @@
     ),
     new-section,
   )
-  colors = utils.merge-dicts(default-colors, colors)
+  colors = _dew-merge(default-colors, colors)
 
   if not ("simple", "ruled", "filled").contains(title-page.style) {
     panic("Title page style must be either 'simple', 'ruled' or 'filled'")
